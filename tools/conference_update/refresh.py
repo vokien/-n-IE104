@@ -335,10 +335,15 @@ def publish(rows, output, seed_records):
     if output.exists():
         previous_rows = load(output)
         prep.check_structure(previous_rows, 'conference')
+        previous_by_id = {row['id']: row for row in previous_rows}
         for previous in previous_rows:
             seeded = registry.get(previous['id'])
             if not seeded or (prep.key(previous['name']), prep.key(previous['acronym'])) != (prep.key(seeded['name']), prep.key(seeded['acronym'])):
                 raise ValueError('Existing public ID differs from seed; reconcile before publishing')
+        for row in rows:
+            previous = previous_by_id.get(row['id'])
+            if previous:
+                row['scope_keywords'] = unique_terms(row['scope_keywords'] + previous['scope_keywords'])
     content = json.dumps(rows, ensure_ascii=False, indent=2, allow_nan=False) + '\n'
     if output.exists() and output.read_text(encoding='utf-8') == content:
         return False

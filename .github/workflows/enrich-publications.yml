@@ -1,0 +1,61 @@
+name: Prepare publication keyword updates
+
+on:
+  schedule:
+    - cron: '25 18 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/enrich-publications.yml'
+      - 'tools/journal_update/*publication*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publication-keywords-${{ github.event.pull_request.number || 'catalog' }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 250
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Test publication keyword processing
+        run: python -m unittest discover -s tools/journal_update -p 'test_publication*.py' -v
+      - name: Restore processed Crossref samples
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .cache/publication-update-v2
+          key: publication-v1-${{ hashFiles('tools/journal_update/enrich_publications.py', 'tools/journal_update/publication_keywords.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            publication-v1-${{ hashFiles('tools/journal_update/enrich_publications.py', 'tools/journal_update/publication_keywords.py') }}-
+            publication-v1-
+      - name: Import local checkpoint
+        if: github.event_name != 'pull_request' && hashFiles('tools/journal_update/publication_checkpoint.json.gz') != ''
+        run: python tools/journal_update/enrich_publications.py --import-checkpoint tools/journal_update/publication_checkpoint.json.gz
+      - name: Prepare data and coverage report
+        if: github.event_name != 'pull_request'
+        run: python -u tools/journal_update/enrich_publications.py --max-minutes 220
+      - name: Save processed samples
+        if: always() && github.event_name != 'pull_request' && hashFiles('.cache/publication-update-v2/*.json') != ''
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .cache/publication-update-v2
+          key: publication-v1-${{ hashFiles('tools/journal_update/enrich_publications.py', 'tools/journal_update/publication_keywords.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Upload data for manual review
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: publication-keyword-updates
+          path: .cache/publication-update-output/*.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
