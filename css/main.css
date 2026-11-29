@@ -1285,13 +1285,18 @@ textarea.form-control {
     gap: 2px;
   }
   #bookmark-header-btn .bookmark-label,
-  #notification-header-btn .notification-label {
+  #notification-header-btn .notification-label,
+  #lang-toggle-btn .lang-code {
     display: none !important;
   }
   #bookmark-header-btn,
   #notification-header-btn {
     padding: 0 8px !important;
     gap: 4px !important;
+  }
+  #lang-toggle-btn {
+    padding: 0 8px !important;
+    min-width: 38px !important;
   }
   .header-actions {
     gap: 8px;
@@ -1375,6 +1380,99 @@ textarea.form-control {
     transform: translateX(2px);
   }
 
+  .wheel-nav.open .wheel-nav-drawer-utilities {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border);
+    box-sizing: border-box;
+  }
+
+  .drawer-action-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    padding: 10px 12px;
+    min-height: 68px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+
+  .drawer-action-card:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-bg-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .drawer-action-card:active {
+    transform: scale(0.98);
+    background-color: var(--color-primary-light);
+  }
+
+  .action-card-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-accent);
+    max-width: 100%;
+  }
+
+  .action-card-header .theme-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .action-card-category {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .action-card-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 4px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .action-card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--color-text-main);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .action-card-hint {
+    font-size: 10px;
+    color: var(--color-text-muted);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .mobile-menu-btn {
     display: inline-flex;
   }
@@ -1394,6 +1492,22 @@ textarea.form-control {
   }
 }
 
+/* Tối ưu Dual Action Cards trên iPad Mini / Tablet (601px - 1140px) */
+@media (min-width: 601px) and (max-width: 1140px) {
+  .wheel-nav.open .wheel-nav-drawer-utilities {
+    gap: 16px;
+  }
+
+  .drawer-action-card {
+    padding: 12px 16px;
+    min-height: 72px;
+  }
+
+  .action-card-title {
+    font-size: 14.5px;
+  }
+}
+
 @media (max-width: 540px) {
   .header-actions {
     gap: clamp(6px, 1.8vw, 10px) !important;
@@ -1404,8 +1518,7 @@ textarea.form-control {
   }
   .mobile-menu-btn,
   #notification-header-btn,
-  #bookmark-header-btn,
-  #theme-toggle-btn {
+  #bookmark-header-btn {
     padding: 0 !important;
     width: clamp(42px, 10.5vw, 46px) !important;
     height: clamp(42px, 10.5vw, 46px) !important;
@@ -1417,8 +1530,7 @@ textarea.form-control {
     position: relative !important;
   }
   #notification-header-btn svg,
-  #bookmark-header-btn svg,
-  #theme-toggle-btn svg {
+  #bookmark-header-btn svg {
     width: clamp(20px, 5vw, 22px) !important;
     height: clamp(20px, 5vw, 22px) !important;
   }
@@ -1494,8 +1606,8 @@ textarea.form-control {
 }
 
 @media (max-width: 340px) {
-  /* Tùy chỉnh riêng cho thiết bị siêu hẹp <= 340px (iPhone SE 1st 320px):
-     Đồng bộ padding container 8px và thu gọn nhẹ nút thao tác xuống 34px để giữ trọn logo ScopusVenue */
+  /* Tuy chinh rieng cho thiet bi sieu hep <= 340px (iPhone SE 1st 320px):
+     Dong bo padding container 8px va giu 3 nut tac vu chinh nam gon trong viewport */
   .container,
   .site-header .container {
     padding-left: 8px;
@@ -1514,18 +1626,25 @@ textarea.form-control {
   }
 
   .header-actions {
-    gap: 4px !important;
+    gap: 6px !important;
   }
 
   #bookmark-header-btn,
   #notification-header-btn,
-  #theme-toggle-btn,
   .mobile-menu-btn {
-    width: 34px !important;
-    min-width: 34px !important;
-    max-width: 34px !important;
-    height: 34px !important;
-    min-height: 34px !important;
+    width: clamp(42px, 10.5vw, 46px) !important;
+    min-width: clamp(42px, 10.5vw, 46px) !important;
+    max-width: clamp(42px, 10.5vw, 46px) !important;
+    height: clamp(42px, 10.5vw, 46px) !important;
+    min-height: clamp(42px, 10.5vw, 46px) !important;
+  }
+}
+
+/* Màn hình cực hẹp (< 340px): chuyển Dual Action Cards sang 1 cột để tránh cắt chữ */
+@media (max-width: 339px) {
+  .wheel-nav.open .wheel-nav-drawer-utilities {
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 }
 @media (max-width: 680px) {
@@ -3321,21 +3440,27 @@ textarea.form-control {
     gap: clamp(6px, 1.8vw, 10px) !important;
   }
 
+  #bookmark-header-btn .bookmark-label,
+  #notification-header-btn .notification-label {
+    display: none !important;
+  }
+
   .mobile-menu-btn,
   #notification-header-btn,
-  #bookmark-header-btn,
-  #theme-toggle-btn {
+  #bookmark-header-btn {
+    padding: 0 !important;
     width: clamp(42px, 10.5vw, 46px) !important;
     height: clamp(42px, 10.5vw, 46px) !important;
     min-width: clamp(42px, 10.5vw, 46px) !important;
     max-width: clamp(42px, 10.5vw, 46px) !important;
     min-height: clamp(42px, 10.5vw, 46px) !important;
     border-radius: var(--radius-md) !important;
+    justify-content: center !important;
+    position: relative !important;
   }
 
   #notification-header-btn svg,
-  #bookmark-header-btn svg,
-  #theme-toggle-btn svg {
+  #bookmark-header-btn svg {
     width: clamp(20px, 5vw, 22px) !important;
     height: clamp(20px, 5vw, 22px) !important;
   }
@@ -3358,14 +3483,31 @@ textarea.form-control {
   }
 }
 
-/* === Nút chuyển đổi song ngữ VI / EN === */
+/* An nut Lang va Theme tren Top Header o man hinh <= 768px de nhuong khong gian cho Logo & 3 nut tac vu */
+@media (max-width: 768px) {
+  .header-actions #lang-toggle-btn,
+  .header-actions #theme-toggle-btn {
+    display: none !important;
+  }
+}
+
+/* An thanh tien ich Drawer tren Desktop */
+.wheel-nav-drawer-utilities {
+  display: none;
+}
+
+/* === Nut chuyen doi song ngu VI / EN === */
 .lang-toggle-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   min-width: 54px;
+  height: 38px;
+  min-height: 38px;
   padding: 0 10px;
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
   white-space: nowrap;
   font-weight: 600;
   font-size: 13px;

@@ -68,3 +68,10 @@ docs/
 *phan_cong*
 *KE_HOACH*
 *ke_hoach*
+
+# =============================================================
+# BENCHMARK & KIỂM THỬ NỘI BỘ THUẬT TOÁN (KHÔNG PUSH GITHUB)
+# Dành riêng cho người phát triển thuật toán chạy local
+# =============================================================
+tests/
+tests/recommender_benchmark/
