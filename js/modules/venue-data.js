@@ -109,11 +109,172 @@ export async function loadVenues(onProgress = null) {
     window.__IE104_VENUES_CACHE__ = combined;
   }
 
+  hydrateHeroTags(combined);
+
   if (typeof onProgress === 'function') {
     onProgress(combined, { isComplete: true, stage: 'all' });
   }
 
   return combined;
+}
+
+export const HERO_TAGS_CACHE_KEY = 'ie104_cached_hero_tags';
+const HERO_TAG_ACRONYM_RE = /^[A-Z][A-Za-z0-9]{1,9}$/;
+
+function classifyHeroDomain(venue) {
+  const text = normalize([
+    ...(venue.subject_area ?? []),
+    ...(venue.scope_keywords ?? []).slice(0, 5)
+  ].join(' '));
+
+  if (/(security|privacy|crypt|network|distributed|communication|hardware|architecture|systems engineering)/.test(text)) {
+    return 'security_networks';
+  }
+  if (/(software|human-cent|human-computer|hci|graphic|visualization|augmented reality|games)/.test(text)) {
+    return 'software_hci';
+  }
+  if (/(artificial intelligence|machine learning|data management|data science|computer vision|pattern recognition|multimedia|language|linguistics|information system|signal processing)/.test(text)) {
+    return 'ai_data';
+  }
+  return 'theory_other';
+}
+
+function scoreHeroCandidate(venue, now = Date.now()) {
+  let score = 0;
+
+  if (venue.kind === 'conference' || venue.core_rank) {
+    const coreScores = { 'A*': 100, 'A': 80, 'B': 45, 'C': 20 };
+    score += coreScores[venue.core_rank] ?? 10;
+  } else if (venue.kind === 'journal' || venue.scopus_rank) {
+    const scopusScores = { Q1: 75, Q2: 40, Q3: 20, Q4: 10 };
+    score += scopusScores[venue.scopus_rank] ?? 10;
+  }
+
+  const deadline = nearestDeadline(venue, now);
+  if (deadline) {
+    const utcToday = Date.parse(new Date(now).toISOString().slice(0, 10));
+    const floor = deadline.dateOnly ? utcToday : now;
+    if (deadline.value >= floor) {
+      score += 30;
+      const daysUntil = Math.max(0, (deadline.value - floor) / 86400000);
+      score += Math.max(0, 15 - daysUntil * 0.08);
+    } else {
+      score += 5;
+    }
+  }
+
+  return score;
+}
+
+export function extractHeroTags(venues, limit = 4, now = Date.now()) {
+  if (!Array.isArray(venues) || limit <= 0) return [];
+
+  const byAcronym = new Map();
+  for (const venue of venues) {
+    if (!venue || typeof venue.acronym !== 'string') continue;
+    const acronym = venue.acronym.trim();
+    if (!HERO_TAG_ACRONYM_RE.test(acronym)) continue;
+
+    const key = acronym.toLowerCase();
+    const score = scoreHeroCandidate(venue, now);
+    const domain = classifyHeroDomain(venue);
+    const existing = byAcronym.get(key);
+    if (!existing || score > existing.score) {
+      byAcronym.set(key, { acronym, score, domain });
+    }
+  }
+
+  const ranked = [...byAcronym.values()].sort((a, b) => {
+    const diff = b.score - a.score;
+    return Math.abs(diff) > 1e-6 ? diff : a.acronym.localeCompare(b.acronym);
+  });
+
+  const selected = [];
+  const usedAcronyms = new Set();
+  const usedDomains = new Set();
+
+  // Lượt 1: ưu tiên đa dạng hóa theo từng lĩnh vực nghiên cứu khác nhau
+  for (const item of ranked) {
+    if (selected.length >= limit) break;
+    if (usedDomains.has(item.domain)) continue;
+    selected.push(item);
+    usedAcronyms.add(item.acronym.toLowerCase());
+    usedDomains.add(item.domain);
+  }
+
+  // Lượt 2: lấp đầy nếu chưa đủ số lượng limit
+  for (const item of ranked) {
+    if (selected.length >= limit) break;
+    const key = item.acronym.toLowerCase();
+    if (usedAcronyms.has(key)) continue;
+    selected.push(item);
+    usedAcronyms.add(key);
+  }
+
+  return selected.map(item => item.acronym);
+}
+
+export function readCachedHeroTags() {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(HERO_TAGS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    const valid = parsed
+      .filter(tag => typeof tag === 'string' && HERO_TAG_ACRONYM_RE.test(tag.trim()))
+      .map(tag => tag.trim());
+    return valid.length ? valid : null;
+  } catch {
+    return null;
+  }
+}
+
+export function renderHeroTags(tags) {
+  if (typeof document === 'undefined') return false;
+  const container = document.querySelector('.hero-tags');
+  if (!container || !Array.isArray(tags) || !tags.length) return false;
+
+  const existingTags = [...container.querySelectorAll('.tag-item')].map(el => el.textContent.trim());
+  if (existingTags.length === tags.length && existingTags.every((t, i) => t === tags[i])) {
+    return true;
+  }
+
+  let label = container.querySelector(':scope > span');
+  if (!label) {
+    label = document.createElement('span');
+    label.textContent = 'Gợi ý phổ biến:';
+  }
+
+  const links = tags.map(tag => {
+    const link = document.createElement('a');
+    link.href = `venues.html?q=${encodeURIComponent(tag)}`;
+    link.className = 'tag-item';
+    link.textContent = tag;
+    return link;
+  });
+
+  container.replaceChildren(label, ...links);
+  return true;
+}
+
+export function hydrateHeroTags(venues, limit = 4) {
+  if (typeof document === 'undefined') return [];
+  const container = document.querySelector('.hero-tags');
+  if (!container) return [];
+
+  const tags = extractHeroTags(venues, limit);
+  if (!tags.length) return [];
+
+  renderHeroTags(tags);
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(HERO_TAGS_CACHE_KEY, JSON.stringify(tags));
+    } catch {
+      // Bỏ qua nếu localStorage bị chặn hoặc đầy
+    }
+  }
+  return tags;
 }
 
 export function calculateVenueStats(venues) {
@@ -175,6 +336,7 @@ export async function hydrateVenueStats() {
 
   if (venueStatsCache) {
     applyStatsToDom(venueStatsCache);
+    if (memoryCache) hydrateHeroTags(memoryCache);
     return venueStatsCache;
   }
 
@@ -183,6 +345,7 @@ export async function hydrateVenueStats() {
     const stats = calculateVenueStats(venues);
     venueStatsCache = stats;
     applyStatsToDom(stats);
+    hydrateHeroTags(venues);
     return stats;
   } catch (err) {
     console.warn('[venue-data] Không thể nạp dữ liệu thống kê venue:', err);
