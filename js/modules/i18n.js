@@ -28,7 +28,8 @@ const EXACT_DICT = {
   "Tra Cứu & Gợi Ý Hội Nghị / Tạp Chí Chuẩn Scopus & CORE": "Search & Recommend Scopus & CORE Academic Venues",
   "Khám phá hơn 10.000 hội nghị và tạp chí khoa học quốc tế uy tín, cập nhật hạn nộp CFP thời gian thực và nhận gợi ý nơi công bố tối ưu với giải thuật Okapi BM25.":
     "Explore over 10,000 prestigious international conferences and journals, track real-time CFP deadlines, and get optimal venue recommendations powered by Okapi BM25.",
-  "Tìm hội nghị, tạp chí, từ khóa (CVPR, AI)...": "Search conferences, journals, keywords (CVPR, AI)...",
+  "Tìm hội nghị, tạp chí, từ khóa (VLDB, AI, SIGCOMM)...": "Search conferences, journals, keywords (VLDB, AI, SIGCOMM)...",
+  "Tìm venue, AI, VLDB...": "Search venue, AI, VLDB...",
   "Tìm kiếm": "Search",
   "Gợi ý phổ biến:": "Popular:",
   "HỘI NGHỊ & TẠP CHÍ QUỐC TẾ": "INTERNATIONAL CONFERENCES & JOURNALS",

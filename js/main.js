@@ -11,7 +11,7 @@ import { initNavigation } from "./modules/navigation.js";
 import { initBookmarkModal, updateTriggerButtons } from "./modules/bookmark-modal.js";
 import { initNotificationCenter } from "./modules/notification-manager.js";
 import { saveSearchQuery, AppStorage } from "./modules/storage.js";
-import { hydrateVenueStats } from "./modules/venue-data.js";
+import { hydrateVenueStats, renderHeroTags, readCachedHeroTags } from "./modules/venue-data.js";
 import "./modules/i18n.js";
 
 // Đảm bảo tương thích toàn cục cho console DevTools và kiểm thử
@@ -64,7 +64,11 @@ document.addEventListener("DOMContentLoaded", () => {
   adaptResponsivePlaceholders();
   window.addEventListener("resize", adaptResponsivePlaceholders, { passive: true });
 
-  // 7. Đồng bộ số liệu thống kê venues thời gian thực từ 2 file JSON
+  // 7. Hydrate tức thì từ khóa gợi ý từ cache (0ms, Zero CLS) rồi đồng bộ dữ liệu thời gian thực
+  const cachedHeroTags = readCachedHeroTags();
+  if (cachedHeroTags) {
+    renderHeroTags(cachedHeroTags);
+  }
   hydrateVenueStats();
 
   console.log("🌐 [IE104] Kiến trúc Mô hình Bánh xe (Wheel Model Hub) đã sẵn sàng - 100% Vanilla JS ESM.");
