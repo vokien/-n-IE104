@@ -72,9 +72,16 @@ Số đếm phản ánh tiêu đề Crossref thu được trong khoảng thời 
 
 ## Mở rộng ra toàn danh mục
 
-Workflow **Prepare publication keyword updates** chạy bộ quét theo lịch và có thể chạy
-thủ công bằng **Run workflow**. Mỗi lượt xử lý tối đa 220 phút, dùng lại cache từ lượt trước
-và tải lên artifact `publication-keyword-updates`. Workflow chỉ có quyền đọc repo.
+Workflow **Update publication keywords** chạy bộ quét theo lịch và có thể chạy thủ công
+bằng **Run workflow**. Mỗi lượt quét tối đa 220 phút, tiếp tục từ cache và tải lên artifact
+`publication-keyword-updates` kèm báo cáo DOI.
+
+Sau khi quét thành công, job `publish` lấy dữ liệu mới nhất của nhánh đang chạy, kiểm tra
+lại định danh và bằng chứng rồi gộp từ khóa vào `scope_keywords`. Job tự commit và push
+`data/jour.json` và `data/conf.json` nếu có thay đổi, kể cả khi lượt quét còn mục đang chờ.
+Job quét chỉ có quyền đọc. Job ghi không chạy cho PR, cần nhánh cho phép bot push trực
+tiếp và dùng push thường. Nếu nhánh thay đổi sau khi job lấy dữ liệu, push có thể bị
+từ chối. Lượt sau có thể dùng lại cache để áp dụng trên bản mới.
 
 Để chuyển từ máy local sang Actions, xuất checkpoint mới nhất trước khi commit:
 
@@ -100,7 +107,7 @@ python tools/journal_update/enrich_publications.py --max-minutes 220
 python tools/journal_update/enrich_publications.py --max-minutes 0 --output .cache/publication-preview
 ```
 
-Sau khi xem báo cáo trong artifact, áp dụng nó vào dữ liệu đang có bằng lệnh sau.
+Để áp dụng thủ công từ báo cáo sau một lượt chạy cục bộ, dùng lệnh sau.
 Lệnh đối chiếu lại định danh, kiểm tra bằng chứng DOI và gộp từ khóa vào
 `scope_keywords` mà không tạo từ khóa trùng.
 
