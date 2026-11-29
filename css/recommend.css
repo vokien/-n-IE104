@@ -60,6 +60,17 @@
   line-height: var(--line-height-tight);
 }
 
+[data-theme="dark"] .recommend-hero h1,
+[data-theme="dark"] #page-heading {
+  color: #f8fafc;
+}
+
+/* Tiêu đề chỉ mục phụ thẻ ở chế độ tối: Xanh pastel dịu mắt #93C5FD */
+[data-theme="dark"] .form-card__title,
+[data-theme="dark"] .results-card__title {
+  color: #93c5fd;
+}
+
 .recommend-hero p {
   color: var(--color-text-muted);
   max-width: 680px;

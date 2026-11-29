@@ -513,7 +513,7 @@
 
     if (container) {
       container.innerHTML = `<ol class="cfp-flow-stepper">${stages.map((st, idx) => `
-        <li class="cfp-flow-step ${st.status.isEnded ? "" : "cfp-flow-step--active"}">
+        <li class="cfp-flow-step ${st.status.isEnded ? "" : "cfp-flow-step--active"} cfp-flow-step--col${idx + 1}">
           <div class="cfp-flow-node ${st.status.isEnded ? "cfp-flow-node--done" : "cfp-flow-node--active"}" aria-hidden="true">
             <span>${idx + 1}</span>
           </div>
@@ -522,7 +522,7 @@
               <span class="badge ${st.status.className}">${st.status.label}</span>
             </div>
             <h3 class="cfp-flow-name">${st.title}</h3>
-            <p class="cfp-flow-date">${formatStageDate(st, idx)}</p>
+            <p class="cfp-flow-date ${!st.date ? "cfp-flow-date--empty" : ""}">${formatStageDate(st, idx)}</p>
             <p class="cfp-flow-desc">${st.desc}</p>
           </div>
         </li>
@@ -535,10 +535,15 @@
       stages.forEach((st, idx) => {
         const card = stepCards[idx];
         if (!card) return;
+        card.classList.add(`cfp-flow-step--col${idx + 1}`);
         const dateEl  = card.querySelector(".cfp-flow-date, .cfp-step-date, time");
         const titleEl = card.querySelector(".cfp-flow-name, .cfp-step-title, h3, h4");
         const nodeEl  = card.querySelector(".cfp-flow-node, .cfp-step-marker");
-        if (dateEl)  { dateEl.textContent = formatStageDate(st, idx); if (dateEl.tagName === "TIME") dateEl.setAttribute("datetime", st.date || ""); }
+        if (dateEl)  {
+          dateEl.textContent = formatStageDate(st, idx);
+          if (dateEl.tagName === "TIME") dateEl.setAttribute("datetime", st.date || "");
+          dateEl.classList.toggle("cfp-flow-date--empty", !st.date);
+        }
         if (titleEl) titleEl.textContent = st.title;
         if (nodeEl)  { nodeEl.classList.toggle("cfp-flow-node--done", st.status.isEnded); nodeEl.classList.toggle("cfp-flow-node--active", !st.status.isEnded); }
       });
@@ -647,7 +652,7 @@
                     <span class="timeline-milestone-name">Abstract Submission</span>
                   </div>
                   <span class="badge ${m1Status.className}">${m1Status.label}</span>
-                  <div class="timeline-milestone-date">${m1Date}</div>
+                  <div class="timeline-milestone-date ${!item.abstractDeadline ? 'timeline-milestone-date--empty' : ''}">${m1Date}</div>
                   <p class="timeline-milestone-desc">${item.abstractDeadline ? 'Đăng ký tiêu đề, thông tin tác giả và bản tóm tắt bài báo.' : 'Hội nghị không mở vòng tóm tắt; nộp thẳng toàn văn bản thảo.'}</p>
                 </div>
 
