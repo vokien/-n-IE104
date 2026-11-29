@@ -43,13 +43,51 @@ export function saveReadNotificationIds(ids) {
 }
 
 /**
- * Lấy danh sách thông báo đã lưu
+ * Lấy danh sách thông báo đã lưu (tự động dọn dẹp cache cũ không còn hợp lệ)
  * @returns {Array<Object>}
  */
 export function getStoredNotifications() {
   try {
     const raw = localStorage.getItem(NOTIF_STORAGE_KEYS.NOTIFICATIONS);
-    return raw ? JSON.parse(raw) : [];
+    if (!raw) return [];
+
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    let hasChanges = false;
+    const cleaned = [];
+
+    for (const item of parsed) {
+      if (!item || typeof item !== "object") {
+        hasChanges = true;
+        continue;
+      }
+      if (item.id === "seed_urgent_noms_2027") {
+        hasChanges = true;
+        continue;
+      }
+      if (
+        item.id === "seed_tip_watchlist_monitor" &&
+        (item.category === "watchlist" || item.type !== "system" || item.severity !== "info")
+      ) {
+        hasChanges = true;
+        cleaned.push({
+          ...item,
+          category: "new_venues",
+          type: "system",
+          severity: "info"
+        });
+        continue;
+      }
+      cleaned.push(item);
+    }
+
+    if (hasChanges) {
+      localStorage.setItem(NOTIF_STORAGE_KEYS.NOTIFICATIONS, JSON.stringify(cleaned));
+      cachedNotifications = cleaned;
+    }
+
+    return cleaned;
   } catch (e) {
     return [];
   }
@@ -360,17 +398,6 @@ export function evaluateSystemNotifications(conferences = [], journals = []) {
     // Lần đầu người dùng truy cập: Tạo các thông báo hữu ích mẫu ban đầu
     const initialSeedNotifs = [
       {
-        id: "seed_urgent_noms_2027",
-        category: "watchlist",
-        type: "watchlist_expired",
-        severity: "warning",
-        title: "Cảnh báo hạn nộp bài khẩn cấp: NOMS 2027",
-        message: "Hội nghị IEEE/IFIP NOMS 2027 (CORE B) sắp hết hạn nộp bài Full Paper vào ngày 10/11/2026. Hãy nhanh chóng hoàn thiện bản thảo!",
-        link: "timeline.html?id=CONF-074",
-        timestamp: now - 3600000,
-        created_at: new Date(now - 3600000).toISOString()
-      },
-      {
         id: "seed_system_update_2026",
         category: "new_venues",
         type: "new_conference",
@@ -383,9 +410,9 @@ export function evaluateSystemNotifications(conferences = [], journals = []) {
       },
       {
         id: "seed_tip_watchlist_monitor",
-        category: "watchlist",
-        type: "watchlist_deadline_changed",
-        severity: "success",
+        category: "new_venues",
+        type: "system",
+        severity: "info",
         title: "Mẹo giám sát thông minh",
         message: "Bấm nút 'Lưu' trên thẻ hội nghị hoặc tạp chí để đưa vào danh sách 'Mục Tiêu'. Hệ thống sẽ tự động phát chuông thông báo nếu ban tổ chức dời deadline hoặc hội nghị hết hạn!",
         link: "venues.html",
@@ -502,13 +529,14 @@ export function renderNotificationList() {
   });
 }
 
-function getCategoryBadgeLabel(category, type) {
+export function getCategoryBadgeLabel(category, type) {
   if (category === "watchlist") {
     if (type === "watchlist_deadline_changed") return "Thay Đổi Deadline";
     if (type === "watchlist_expired") return "Mục Tiêu Đã Hết Hạn";
     if (type === "watchlist_removed") return "Mục Tiêu Bị Hủy";
     return "Mục Tiêu";
   }
+  if (type === "system") return "Mẹo Hệ Thống";
   if (type === "new_conference") return "Hội Nghị Mới";
   if (type === "new_deadline") return "Công Bố Deadline";
   if (type === "new_journal") return "Tạp Chí Mới";

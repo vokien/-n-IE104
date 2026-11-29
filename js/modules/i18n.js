@@ -657,7 +657,9 @@ function shouldSkipNode(node) {
   if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "TEXTAREA" || tag === "CODE" || tag === "PRE") {
     return true;
   }
-  if (parent.closest("#lang-toggle-btn")) return true;
+  if (parent.closest("#lang-toggle-btn, #drawer-lang-toggle-btn, .action-card-title, .action-card-hint, .action-card-category")) {
+    return true;
+  }
   return false;
 }
 
@@ -690,7 +692,14 @@ function processTextNode(node, lang) {
 
 function processElementAttrs(el, lang) {
   if (!el || el.nodeType !== 1) return;
-  if (el.id === "lang-toggle-btn") return;
+  if (
+    el.id === "lang-toggle-btn" ||
+    el.id === "drawer-lang-toggle-btn" ||
+    el.id === "theme-toggle-btn" ||
+    el.id === "drawer-theme-toggle-btn"
+  ) {
+    return;
+  }
 
   let savedAttrs = originalAttrMap.get(el);
   if (!savedAttrs) {
@@ -770,25 +779,65 @@ function applyLanguage(lang) {
   }
 }
 
+const LANG_BTN_IDS = ["lang-toggle-btn", "drawer-lang-toggle-btn"];
+
+function toggleLanguage() {
+  currentLang = currentLang === "vi" ? "en" : "vi";
+  saveLang(currentLang);
+  applyLanguage(currentLang);
+  window.dispatchEvent(new CustomEvent("languageChanged", { detail: { lang: currentLang } }));
+}
+
 function updateLangButtonUI() {
-  const btn = document.getElementById("lang-toggle-btn");
-  if (!btn) return;
-  const label = btn.querySelector(".lang-code");
-  if (label) {
-    label.textContent = currentLang === "vi" ? "VI" : "EN";
+  const isEn = currentLang === "en";
+  const codeText = isEn ? "EN" : "VI";
+  const ariaText = isEn ? "Switch to Vietnamese" : "Chuyển sang tiếng Anh";
+  const titleText = isEn ? "Switch to Vietnamese (VI)" : "Chuyển sang tiếng Anh (EN)";
+
+  const desktopBtn = document.getElementById("lang-toggle-btn");
+  if (desktopBtn) {
+    const label = desktopBtn.querySelector(".lang-code");
+    if (label) {
+      label.textContent = codeText;
+    }
+    desktopBtn.setAttribute("aria-label", ariaText);
+    desktopBtn.setAttribute("title", titleText);
   }
-  btn.setAttribute(
-    "aria-label",
-    currentLang === "vi" ? "Chuyển sang tiếng Anh" : "Switch to Vietnamese"
-  );
-  btn.setAttribute(
-    "title",
-    currentLang === "vi" ? "Chuyển sang tiếng Anh (EN)" : "Switch to Vietnamese (VI)"
-  );
+
+  const drawerLangBtn = document.getElementById("drawer-lang-toggle-btn");
+  if (drawerLangBtn) {
+    const catEl = drawerLangBtn.querySelector(".action-card-category");
+    const titleEl = drawerLangBtn.querySelector(".lang-current-text");
+    const hintEl = drawerLangBtn.querySelector(".lang-switch-hint");
+
+    if (catEl) catEl.textContent = isEn ? "LANGUAGE" : "NGÔN NGỮ";
+    if (titleEl) titleEl.textContent = isEn ? "English" : "Tiếng Việt";
+    if (hintEl) hintEl.textContent = isEn ? "Tap to switch Vietnamese" : "Chạm để đổi sang English";
+
+    drawerLangBtn.setAttribute("aria-label", ariaText);
+    drawerLangBtn.setAttribute("title", titleText);
+  }
+
+  const themeCatEl = document.querySelector(".drawer-theme-card .action-card-category");
+  if (themeCatEl) {
+    themeCatEl.textContent = isEn ? "THEME" : "GIAO DIỆN";
+  }
+}
+
+function bindDrawerLangButton() {
+  const drawerBtn = document.getElementById("drawer-lang-toggle-btn");
+  if (!drawerBtn || drawerBtn.dataset.i18nBound === "true") return;
+  drawerBtn.addEventListener("click", toggleLanguage);
+  drawerBtn.dataset.i18nBound = "true";
 }
 
 function ensureLangButton() {
-  if (document.getElementById("lang-toggle-btn")) return;
+  bindDrawerLangButton();
+
+  if (document.getElementById("lang-toggle-btn")) {
+    updateLangButtonUI();
+    return;
+  }
 
   const themeBtn =
     document.getElementById("theme-toggle-btn") ||
@@ -810,12 +859,7 @@ function ensureLangButton() {
     <span class="lang-code">VI</span>
   `;
 
-  btn.addEventListener("click", () => {
-    currentLang = currentLang === "vi" ? "en" : "vi";
-    saveLang(currentLang);
-    applyLanguage(currentLang);
-    window.dispatchEvent(new CustomEvent("languageChanged", { detail: { lang: currentLang } }));
-  });
+  btn.addEventListener("click", toggleLanguage);
 
   if (themeBtn) {
     container.insertBefore(btn, themeBtn);
@@ -874,6 +918,7 @@ window.AppI18n = {
     currentLang = lang;
     saveLang(lang);
     applyLanguage(lang);
+    window.dispatchEvent(new CustomEvent("languageChanged", { detail: { lang: currentLang } }));
   },
   refresh: () => applyLanguage(currentLang),
 };

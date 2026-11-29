@@ -104,6 +104,40 @@ class AppHeader extends BaseElement {
         <ul>
 ${navLinksHtml}
         </ul>
+        <!-- Khối tiện ích 2 Thẻ hành động lớn trên Mobile & iPad Mini (Dual Action Cards) -->
+        <div class="wheel-nav-drawer-utilities" aria-label="Tùy chọn nhanh trên thiết bị di động">
+          <!-- Thẻ 1: Ngôn ngữ / Language -->
+          <button type="button" class="drawer-action-card drawer-lang-card" id="drawer-lang-toggle-btn" aria-label="Chuyển đổi ngôn ngữ">
+            <div class="action-card-header">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span class="action-card-category" data-i18n-key="drawer-card-lang-cat">NGÔN NGỮ</span>
+            </div>
+            <div class="action-card-main">
+              <span class="action-card-title lang-current-text">Tiếng Việt</span>
+              <span class="action-card-hint lang-switch-hint">Chạm để đổi sang English</span>
+            </div>
+          </button>
+
+          <!-- Thẻ 2: Giao diện / Theme -->
+          <button type="button" class="drawer-action-card drawer-theme-card" id="drawer-theme-toggle-btn" aria-label="Chuyển đổi giao diện sáng tối">
+            <div class="action-card-header">
+              <span class="theme-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              </span>
+              <span class="action-card-category" data-i18n-key="drawer-card-theme-cat">GIAO DIỆN</span>
+            </div>
+            <div class="action-card-main">
+              <span class="action-card-title theme-current-text">Chế độ Sáng</span>
+              <span class="action-card-hint theme-switch-hint">Chạm để đổi sang Tối</span>
+            </div>
+          </button>
+        </div>
       </nav>
 
       <!-- Các nút chức năng tiện ích trên Header -->
