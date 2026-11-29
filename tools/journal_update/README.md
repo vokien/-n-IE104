@@ -72,8 +72,11 @@ Số đếm phản ánh tiêu đề Crossref thu được trong khoảng thời 
 
 ## Mở rộng ra toàn danh mục
 
-Workflow **Update publication keywords** chạy bộ quét theo lịch và có thể chạy thủ công
-bằng **Run workflow**. Mỗi lượt quét tối đa 220 phút, tiếp tục từ cache và tải lên artifact
+Workflow **Update publication keywords** chạy tạp chí vào **09:25 ngày 1 mỗi tháng**
+và hội nghị vào **03:25 mỗi 3 ngày**, theo giờ Việt Nam. Nhánh hội nghị dùng chung mốc
+chu kỳ với workflow cập nhật hội nghị. Mỗi lượt theo lịch chỉ quét và cập nhật loại
+tương ứng. Có thể chọn `journal`, `conference` hoặc `all` khi bấm **Run workflow**.
+Mỗi lượt quét tối đa 220 phút, tiếp tục từ cache và tải lên artifact
 `publication-keyword-updates` kèm báo cáo DOI.
 
 Sau khi quét thành công, job `publish` lấy dữ liệu mới nhất của nhánh đang chạy, kiểm tra

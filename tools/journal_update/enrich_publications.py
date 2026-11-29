@@ -119,10 +119,10 @@ def fetch_venue(kind, venue):
     return ('enriched' if selected else 'insufficient_evidence'), count, selected
 
 
-def run(data_dir, output, cache, max_minutes, limit):
+def run(data_dir, output, cache, max_minutes, limit, kind='all'):
     directories = {
-        kind: json.loads((data_dir / file).read_text(encoding='utf-8'))
-        for kind, file in FILES.items()
+        selected: json.loads((data_dir / file).read_text(encoding='utf-8'))
+        for selected, file in FILES.items() if kind in ('all', selected)
     }
     cache.mkdir(parents=True, exist_ok=True)
     output.mkdir(parents=True, exist_ok=True)
@@ -133,7 +133,7 @@ def run(data_dir, output, cache, max_minutes, limit):
     attempted = 0
     interrupted = False
     for kind in ('conference', 'journal'):
-        for venue in directories[kind]:
+        for venue in directories.get(kind, []):
             identity = venue_identity(kind, venue)
             path = cache / (venue['id'] + '.json')
             record = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
@@ -167,8 +167,8 @@ def run(data_dir, output, cache, max_minutes, limit):
         kind: dict(Counter(row['status'] for row in evidence.values() if row['kind'] == kind))
         for kind in directories
     }
-    write_json(output / 'jour.json', directories['journal'])
-    write_json(output / 'conf.json', directories['conference'])
+    for kind, rows in directories.items():
+        write_json(output / FILES[kind], rows)
     write_json(output / 'publication_keyword_report.json', {
         'source': 'Crossref', 'years': list(YEARS), 'max_records_per_venue': 500,
         'summary': summary, 'venues': evidence,
@@ -176,18 +176,20 @@ def run(data_dir, output, cache, max_minutes, limit):
     print(json.dumps(summary), flush=True)
 
 
-def apply_report(data_dir, report_path):
+def apply_report(data_dir, report_path, kind='all'):
     report = json.loads(report_path.read_text(encoding='utf-8'))
     if report.get('source') != 'Crossref' or report.get('years') != list(YEARS):
         raise ValueError('Unexpected evidence source or year range.')
     updates = {}
-    for kind, filename in FILES.items():
+    for selected, filename in FILES.items():
+        if kind not in ('all', selected):
+            continue
         path = data_dir / filename
         rows = json.loads(path.read_text(encoding='utf-8'))
         count = 0
         for venue in rows:
             record = report['venues'].get(venue['id'], {})
-            if record.get('identity') != venue_identity(kind, venue):
+            if record.get('identity') != venue_identity(selected, venue):
                 continue
             if record.get('status') != 'enriched':
                 continue
@@ -212,6 +214,7 @@ def apply_report(data_dir, report_path):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data-dir', type=Path, default=ROOT / 'data')
+    parser.add_argument('--kind', choices=('all', *FILES), default='all')
     parser.add_argument('--output', type=Path, default=ROOT / '.cache' / 'publication-update-output')
     parser.add_argument('--cache', type=Path, default=ROOT / '.cache' / 'publication-update-v2')
     parser.add_argument('--max-minutes', type=float, default=20)
@@ -225,10 +228,10 @@ if __name__ == '__main__':
         transfer_checkpoint(args.cache, archive, exporting=bool(args.export_checkpoint))
         raise SystemExit(0)
     if args.apply_report:
-        apply_report(args.data_dir, args.apply_report)
+        apply_report(args.data_dir, args.apply_report, args.kind)
         raise SystemExit(0)
     if args.output.resolve() == args.data_dir.resolve():
         parser.error('Use a separate output directory for review.')
     if args.limit < 0 or args.max_minutes < 0:
         parser.error('Limits must be nonnegative.')
-    run(args.data_dir, args.output, args.cache, args.max_minutes, args.limit)
+    run(args.data_dir, args.output, args.cache, args.max_minutes, args.limit, args.kind)

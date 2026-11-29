@@ -2,12 +2,22 @@ name: Update publication keywords
 
 on:
   schedule:
-    - cron: '25 18 * * *'
+    # Conference: the shared cadence script selects every third day (Vietnam time).
+    - cron: '25 20 * * *'
+    # Journal: 09:25 Vietnam time on the first day of each month.
+    - cron: '25 2 1 * *'
   workflow_dispatch:
+    inputs:
+      kind:
+        description: 'Venue type to update'
+        type: choice
+        options: [all, journal, conference]
+        default: all
   pull_request:
     paths:
       - '.github/workflows/enrich-publications.yml'
       - 'tools/journal_update/*publication*'
+      - 'tools/conference_update/schedule.py'
 
 permissions:
   contents: read
@@ -17,7 +27,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  cadence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      due: ${{ steps.select.outputs.due }}
+      kind: ${{ steps.select.outputs.kind }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - id: select
+        shell: bash
+        env:
+          CRON: ${{ github.event.schedule }}
+          MANUAL_KIND: ${{ inputs.kind }}
+        run: |
+          case "$GITHUB_EVENT_NAME:$CRON" in
+            'schedule:25 20 * * *')
+              echo 'kind=conference' >> "$GITHUB_OUTPUT"
+              python3 tools/conference_update/schedule.py --github-output "$GITHUB_OUTPUT"
+              ;;
+            'schedule:25 2 1 * *')
+              printf 'due=true\nkind=journal\n' >> "$GITHUB_OUTPUT"
+              ;;
+            workflow_dispatch:)
+              printf 'due=true\nkind=%s\n' "$MANUAL_KIND" >> "$GITHUB_OUTPUT"
+              ;;
+            pull_request:)
+              printf 'due=true\nkind=all\n' >> "$GITHUB_OUTPUT"
+              ;;
+            *) exit 1 ;;
+          esac
+
   prepare:
+    needs: cadence
+    if: needs.cadence.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 250
     steps:
@@ -43,7 +88,9 @@ jobs:
         run: python tools/journal_update/enrich_publications.py --import-checkpoint tools/journal_update/publication_checkpoint.json.gz
       - name: Prepare data and coverage report
         if: github.event_name != 'pull_request'
-        run: python -u tools/journal_update/enrich_publications.py --max-minutes 220
+        env:
+          VENUE_KIND: ${{ needs.cadence.outputs.kind }}
+        run: python -u tools/journal_update/enrich_publications.py --kind "$VENUE_KIND" --max-minutes 220
       - name: Save processed samples
         if: always() && github.event_name != 'pull_request' && hashFiles('.cache/publication-update-v2/*.json') != ''
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
@@ -61,7 +108,7 @@ jobs:
           retention-days: 14
 
   publish:
-    needs: prepare
+    needs: [cadence, prepare]
     if: github.event_name != 'pull_request' && github.ref_type == 'branch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -81,8 +128,10 @@ jobs:
           path: .cache/publication-update-output
       - name: Apply and push verified scope keywords
         shell: bash
+        env:
+          VENUE_KIND: ${{ needs.cadence.outputs.kind }}
         run: |
-          python tools/journal_update/enrich_publications.py --apply-report .cache/publication-update-output/publication_keyword_report.json
+          python tools/journal_update/enrich_publications.py --kind "$VENUE_KIND" --apply-report .cache/publication-update-output/publication_keyword_report.json
           git add -- data/jour.json data/conf.json
           if git diff --cached --quiet; then
             echo "No new scope keywords to publish."
