@@ -50,7 +50,9 @@ function isSamePageLink(link) {
     const targetUrl = new URL(rawHref, window.location.href);
     if (targetUrl.origin !== currentUrl.origin) return false;
     if (targetUrl.hash) return false;
-    return normalizePathname(targetUrl.pathname) === normalizePathname(currentUrl.pathname);
+    const curPath = normalizePathname(currentUrl.pathname).replace(/\.html$/, "");
+    const tarPath = normalizePathname(targetUrl.pathname).replace(/\.html$/, "");
+    return curPath === tarPath;
   } catch {
     return false;
   }
@@ -140,16 +142,29 @@ export function initNavigation() {
  * Đánh dấu link active tương ứng với trang đang duyệt
  */
 export function highlightActiveLink() {
-  const currentPath = window.location.pathname.split("/").pop() || "index.html";
+  // 1. Ưu tiên kiểm tra thuộc tính active đã được chỉ định từ <app-header active="...">
+  const appHeader = document.querySelector("app-header");
+  const headerActiveKey = (appHeader?.getAttribute("active") || "").toLowerCase().trim();
+
+  // 2. Chuẩn hóa đường dẫn URL hiện tại (hỗ trợ cả Clean URL /venues lẫn file URL /venues.html)
+  const rawPath = (window.location.pathname.split("/").pop() || "index.html").split("?")[0].split("#")[0];
+  const currentBase = rawPath.replace(/\.html$/, "").toLowerCase() || "index";
+
   const navLinks = document.querySelectorAll(".wheel-nav a, .footer-nav a");
 
   navLinks.forEach(link => {
     const href = link.getAttribute("href");
     if (!href) return;
     
-    // Loại bỏ query params hoặc hash để so khớp chính xác tên file
+    const pageKey = (link.getAttribute("data-nav-key") || "").toLowerCase().trim();
     const cleanHref = href.split("?")[0].split("#")[0];
-    const isCurrent = cleanHref === currentPath || (currentPath === "" && cleanHref === "index.html");
+    const targetBase = cleanHref.replace(/\.html$/, "").toLowerCase();
+
+    // So khớp theo header active key, data-nav-key hoặc URL pathname chuẩn hóa
+    const isCurrent =
+      (headerActiveKey && (pageKey === headerActiveKey || targetBase === headerActiveKey || (headerActiveKey === "home" && targetBase === "index"))) ||
+      targetBase === currentBase ||
+      ((currentBase === "" || currentBase === "index") && (targetBase === "" || targetBase === "index"));
 
     if (isCurrent) {
       link.classList.add("active");

@@ -481,6 +481,21 @@ main {
   text-align: left;
 }
 
+/* Tiêu đề trang (Page Titles) ở chế độ tối: Trắng #F8FAFC */
+[data-theme="dark"] .page-title,
+[data-theme="dark"] .timeline-page-title,
+[data-theme="dark"] .recommend-hero h1,
+[data-theme="dark"] #page-heading {
+  color: #f8fafc;
+}
+
+/* Tiêu đề chỉ mục phụ / Thẻ nội dung (H2/Section Titles) ở chế độ tối: Xanh pastel dịu mắt #93C5FD */
+[data-theme="dark"] .card-title,
+[data-theme="dark"] .contact-section-title,
+[data-theme="dark"] .contact-item-title {
+  color: #93c5fd;
+}
+
 .page-description {
   font-size: var(--font-size-md);
   color: var(--color-text-muted);

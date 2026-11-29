@@ -25,6 +25,10 @@
   margin-bottom: var(--spacing-xs, 0.5rem);
 }
 
+[data-theme="dark"] .timeline-page-title {
+  color: #f8fafc;
+}
+
 .timeline-page-desc {
   color: var(--color-text-muted, #64748b);
   max-width: 700px;
@@ -385,7 +389,7 @@
 }
 
 .cfp-flow-step:hover .cfp-flow-body {
-  border-color: var(--color-accent, #2563eb);
+  border-color: var(--color-secondary, #10b981);
   transform: translateY(-2px);
 }
 
@@ -405,6 +409,10 @@
   margin-bottom: var(--spacing-xs, 0.5rem);
   font-variant-numeric: tabular-nums;
   text-align: left;
+}
+
+.cfp-flow-date--empty {
+  color: #94a3b8;
 }
 
 .cfp-flow-text {
@@ -612,7 +620,7 @@
 }
 
 .timeline-content:hover {
-  border-color: var(--color-accent, #2563eb);
+  border-color: var(--color-secondary, #10b981);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
   transform: translateY(-2px);
 }
@@ -1431,6 +1439,60 @@
 [data-theme="dark"] .timeline-item::after,
 [data-theme="dark"] .cfp-flow-step::after {
   background-color: var(--color-border, #475569);
+}
+
+/* Các con số đếm ngược ở chế độ tối: Trắng #F8FAFC */
+[data-theme="dark"] .countdown-number {
+  color: #f8fafc;
+}
+
+/* Tiêu đề trang Lịch trình CFP ở chế độ tối: Trắng #F8FAFC */
+[data-theme="dark"] .timeline-page-title {
+  color: #f8fafc;
+}
+
+/* Tiêu đề chỉ mục phụ / Mốc quy trình ở chế độ tối: Xanh pastel dịu mắt #93C5FD */
+[data-theme="dark"] .timeline-section-title,
+[data-theme="dark"] .cfp-flow-name {
+  color: #93c5fd;
+}
+
+/* Viền khi di chuột vào (hover) đổi thành màu xanh ngọc của trang */
+[data-theme="dark"] .cfp-flow-step:hover .cfp-flow-body,
+[data-theme="dark"] .timeline-content:hover {
+  border-color: var(--color-secondary);
+  box-shadow: 0 4px 14px hsla(165, 70%, 50%, 0.15);
+}
+
+/* Tiêu đề chỉ mục phụ / Mốc quy trình ở chế độ tối: Xanh pastel dịu mắt #93C5FD */
+[data-theme="dark"] .timeline-section-title,
+[data-theme="dark"] .cfp-flow-name {
+  color: #93c5fd;
+}
+
+/* Viền khi di chuột vào (hover) đổi thành màu xanh ngọc của trang */
+[data-theme="dark"] .cfp-flow-step:hover .cfp-flow-body,
+[data-theme="dark"] .timeline-content:hover {
+  border-color: var(--color-secondary);
+  box-shadow: 0 4px 14px hsla(165, 70%, 50%, 0.15);
+}
+
+/* Cột 3: Mốc thông báo kết quả (Notification / 16/02/2027) ở chế độ tối: Trắng #F8FAFC */
+[data-theme="dark"] .cfp-flow-step:nth-child(3) .cfp-flow-date,
+[data-theme="dark"] .cfp-flow-step--col3 .cfp-flow-date,
+[data-theme="dark"] .timeline-milestone-item:nth-child(3) .timeline-milestone-date {
+  color: #f8fafc;
+}
+
+/* Cột 1: Dòng "Không có vòng nộp abstract": Xám nhạt #94A3B8 */
+.cfp-flow-date--empty,
+.timeline-milestone-date--empty,
+[data-theme="dark"] .cfp-flow-step:nth-child(1) .cfp-flow-date,
+[data-theme="dark"] .cfp-flow-step--col1 .cfp-flow-date,
+[data-theme="dark"] .timeline-milestone-item:nth-child(1) .timeline-milestone-date,
+[data-theme="dark"] .cfp-flow-date--empty,
+[data-theme="dark"] .timeline-milestone-date--empty {
+  color: #94a3b8;
 }
 
 /* ----------------------------------------------------------
