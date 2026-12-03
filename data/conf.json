@@ -1,5 +1,56 @@
 [
   {
+    "id": "CONF-110",
+    "name": "International Conference on Autonomous Agents and Multiagent Systems",
+    "acronym": "AAMAS",
+    "issn": "1548-8403",
+    "eissn": "1558-2914",
+    "publisher": "International Foundation for Autonomous Agents and Multiagent Systems (IFAAMAS)",
+    "core_rank": "A",
+    "subject_area": [
+      "Artificial Intelligence",
+      "Software",
+      "Control and Systems Engineering"
+    ],
+    "scope_keywords": [
+      "AAMAS",
+      "['KR', 'ML', 'RO', 'AP']",
+      "Multi-Agent Systems and Negotiation",
+      "Game Theory and Voting Systems",
+      "Reinforcement Learning in Robotics",
+      "AI-based Problem Solving and Planning",
+      "Game Theory and Applications",
+      "Logic, Reasoning, and Knowledge",
+      "Access Control and Trust",
+      "Artificial Intelligence in Games"
+    ],
+    "scope": "International Conference on Autonomous Agents and Multiagent Systems (AAMAS) is an academic research conference in Artificial Intelligence, Software, Control and Systems Engineering, covering topics including ['KR', 'ML', 'RO', 'AP'], Multi-Agent Systems and Negotiation, Game Theory and Voting Systems, Reinforcement Learning in Robotics, AI-based Problem Solving and Planning.",
+    "submission_deadlines": [
+      {
+        "deadline": "2026-12-12T11:59:59Z",
+        "decision_deadline": "2027-02-02T11:59:59Z",
+        "comment": "AAAI fast track; eligible AAAI-27 Main Technical Track resubmissions only",
+        "year": 2027,
+        "edition_id": "aamas27",
+        "timezone": "UTC",
+        "original_timezone": "AoE",
+        "original_deadlines": {
+          "deadline": "2026-12-11 23:59:59",
+          "decision_deadline": "2027-02-01 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "decision_deadline": "converted"
+        },
+        "link": "https://warwick.ac.uk/fac/sci/dcs/aamas2027/",
+        "date": "May 3-7, 2027",
+        "place": "Hanoi, Vietnam"
+      }
+    ],
+    "homepage_url": "https://warwick.ac.uk/fac/sci/dcs/aamas2027/"
+  },
+  {
     "id": "CONF-001",
     "name": "Australasia Conference on Information Security and Privacy",
     "acronym": "ACISP",
@@ -75,7 +126,13 @@
       "Software protection and viruses",
       "Secure operating systems",
       "Computer forensics",
-      "Mobile agent security"
+      "Mobile agent security",
+      "Australasian Conference on Information Security and Privacy",
+      "ACISP",
+      "SEC",
+      "PRIV",
+      "CONF",
+      "OTHERS"
     ],
     "scope": "Australasia Conference on Information Security and Privacy (ACISP) is an academic research conference in Cybersecurity and Privacy, covering topics including Blockchain technology, Cryptology, Database security, Digital forensics, Hardware, Side Channels, and Cyber-physical Systems Security.",
     "submission_deadlines": [
@@ -120,6 +177,54 @@
       }
     ],
     "homepage_url": "https://acisp.org/"
+  },
+  {
+    "id": "CONF-122",
+    "name": "Annual Meeting of the Association for Computational Linguistics",
+    "acronym": "ACL",
+    "issn": "0736-587X",
+    "eissn": null,
+    "publisher": "Association for Computational Linguistics (ACL)",
+    "core_rank": "A*",
+    "subject_area": [
+      "Computer Science Applications",
+      "Linguistics and Language",
+      "Language and Linguistics"
+    ],
+    "scope_keywords": [
+      "ACL",
+      "NLP",
+      "Topic Modeling",
+      "Natural Language Processing Techniques",
+      "Multimodal Machine Learning Applications",
+      "Speech and dialogue systems",
+      "Syntax, Semantics, Linguistic Variation",
+      "Domain Adaptation and Few-Shot Learning",
+      "Speech Recognition and Synthesis",
+      "Sentiment Analysis and Opinion Mining"
+    ],
+    "scope": "Annual Meeting of the Association for Computational Linguistics (ACL) is an academic research conference in Computer Science Applications, Linguistics and Language, Language and Linguistics, covering topics including NLP, Topic Modeling, Natural Language Processing Techniques, Multimodal Machine Learning Applications, Speech and dialogue systems.",
+    "submission_deadlines": [
+      {
+        "deadline": "2027-01-05T11:59:59Z",
+        "comment": "ARR Submission",
+        "year": 2027,
+        "edition_id": "acl27",
+        "timezone": "UTC",
+        "original_timezone": "UTC-12",
+        "original_deadlines": {
+          "deadline": "2027-01-04 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted"
+        },
+        "link": "https://2027.aclweb.org/",
+        "date": "August 20-22, 2027",
+        "place": "Kyoto, Japan"
+      }
+    ],
+    "homepage_url": "https://2027.aclweb.org/"
   },
   {
     "id": "CONF-002",
@@ -199,7 +304,13 @@
       "Security in distributed systems",
       "Security in pervasive/ubiquitous computing",
       "Usability and security",
-      "Security and privacy in distributed systems"
+      "Security and privacy in distributed systems",
+      "International Conference on Applied Cryptography and Network Security",
+      "ACNS",
+      "CRYPTO",
+      "SEC",
+      "CONF",
+      "CORE-B"
     ],
     "scope": "Applied Cryptography and Network Security (ACNS) is an academic research conference in Cybersecurity and Privacy, covering topics including security, privacy, cryptography, networks, secuirty.",
     "submission_deadlines": [
@@ -249,7 +360,41 @@
       "2580",
       "106",
       "258",
-      "97"
+      "97",
+      "Multimodal learning, generative AI, foundation models",
+      "Causal inference, reinforcement and transfer learning",
+      "Federated and privacy-preserving methods",
+      "Knowledge graphs, ontologies, terminologies",
+      "Symbolic reasoning, Bayesian networks, fuzzy logic",
+      "Data harmonization and integration of structured/unstructured data",
+      "Clinical NLP, summarization, and extraction",
+      "Biomedical imaging and signal processing",
+      "Multimodal fusion of text, vision, time series",
+      "CDSS, triage tools, precision medicine",
+      "Practice guidelines and adaptive workflows",
+      "Agentic systems and innovative applications of large language models",
+      "Smart hospitals, telemedicine, ambient intelligence",
+      "Human-AI collaboration, usability and workflow integration",
+      "Medical education and clinical training with AI",
+      "mHealth, wearables, digital interventions and therapeutics",
+      "Public health, epidemiology, equity",
+      "Personalized patient engagement and remote monitoring",
+      "Multi-omics integration (genomics, transcriptomics, proteomics, metabolomics, microbiome) and single-cell/spatial omics",
+      "Biomarker discovery, molecular subtyping, and patient stratification",
+      "Target identification, generative chemistry, and de novo drug design",
+      "Protein structure prediction, virtual screening, and ADMET/toxicity prediction",
+      "Drug repurposing, AI-enabled clinical trials, and pharmacovigilance",
+      "Multimodal fusion of text, vision, and time series",
+      "Smart hospitals, telemedicine, and ambient intelligence",
+      "Human-AI collaboration, validation, trust, safety, ethics",
+      "mHealth, wearables, digital therapeutics",
+      "Personalized engagement and remote monitoring",
+      "Full papers – up to 10 pages (incl. references)",
+      "Short papers – up to 5 pages (incl. references)",
+      "Demo papers – up to 5 pages (incl. references)",
+      "Mario Stefanelli Award – Best Student Paper",
+      "Marco Ramoni Award – Best Full Paper",
+      "AIME Rising Star Award – Outstanding Early-Career Researcher"
     ],
     "scope": "International Conference on Artificial Intelligence in Medicine (AIME) is an academic research conference in Applied Computing, covering topics including artificial intelligence, machine learning, medicine, biomedical informatics, ai in medicine.",
     "submission_deadlines": [
@@ -538,6 +683,74 @@
     "homepage_url": "https://conf.researchr.org/home/CC-2027"
   },
   {
+    "id": "CONF-213",
+    "name": "Computational Complexity Conference",
+    "acronym": "CCC",
+    "issn": "1093-0159",
+    "eissn": null,
+    "publisher": "IEEE Computer Society",
+    "core_rank": "A",
+    "subject_area": [
+      "Software",
+      "Theoretical Computer Science",
+      "Computational Mathematics"
+    ],
+    "scope_keywords": [
+      "theory",
+      "complexity",
+      "algorithms",
+      "Complexity classes",
+      "Reducibility and completeness",
+      "Circuit complexity",
+      "Communication complexity",
+      "Complexity in other concrete computational models",
+      "Algebraic complexity",
+      "Proof complexity",
+      "Interactive and probabilistic proof systems",
+      "Logic and descriptive complexity",
+      "Pseudorandomness and derandomization",
+      "Average case complexity",
+      "Quantum computation",
+      "Complexity in other discrete models",
+      "computational complexity theory",
+      "computation theory",
+      "theoretical computer science",
+      "Location and Dates",
+      "Complexity and Algorithms in Graphs",
+      "Computability, Logic, AI Algorithms",
+      "Advanced Graph Theory Research",
+      "Cryptography and Data Security",
+      "Quantum Computing Algorithms and Architecture",
+      "semigroups and automata theory",
+      "Coding theory and cryptography",
+      "Quantum Information and Cryptography"
+    ],
+    "scope": "Computational Complexity Conference (CCC) is an academic research conference in Software, Theoretical Computer Science, Computational Mathematics, covering topics including theory, complexity, algorithms, Complexity classes, Reducibility and completeness.",
+    "submission_deadlines": [
+      {
+        "deadline": "2027-02-06T11:59:59Z",
+        "decision_deadline": "2027-05-01T11:59:59Z",
+        "year": 2027,
+        "edition_id": "ccc27",
+        "timezone": "UTC",
+        "original_timezone": "AoE",
+        "original_deadlines": {
+          "deadline": "2027-02-05 23:59:59",
+          "decision_deadline": "2027-04-30 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "decision_deadline": "converted"
+        },
+        "link": "https://computationalcomplexity.org/Archive/2027/cfp.html",
+        "date": "July 19-22, 2027",
+        "place": "Seattle, Washington, USA"
+      }
+    ],
+    "homepage_url": "https://computationalcomplexity.org/Archive/2027/cfp.html"
+  },
+  {
     "id": "CONF-008",
     "name": "IEEE International Symposium on Cluster, Cloud and Internet Computing",
     "acronym": "CCGRID",
@@ -751,7 +964,13 @@
       "embedded systems",
       "security",
       "cryptography",
-      "hardware"
+      "hardware",
+      "IACR Transactions on Cryptographic Hardware and Embedded Systems",
+      "CHES",
+      "CRYPTO",
+      "CONF",
+      "JRN",
+      "CORE-A"
     ],
     "scope": "International Conference on Cryptographic Hardware and Embedded Systems (CHES) is an academic research conference in Cybersecurity and Privacy, covering topics including embedded systems, security, cryptography, hardware.",
     "submission_deadlines": [
@@ -793,6 +1012,75 @@
       }
     ],
     "homepage_url": "https://ches.iacr.org/2027/"
+  },
+  {
+    "id": "CONF-251",
+    "name": "IEEE Conference on Games",
+    "acronym": "IEEE CoG",
+    "issn": null,
+    "eissn": null,
+    "publisher": null,
+    "core_rank": "C",
+    "subject_area": [
+      "Graphics, Augmented Reality and Games",
+      "Human-Centred Computing"
+    ],
+    "scope_keywords": [
+      "Artificial Intelligence in Games",
+      "Digital Games and Media",
+      "Reinforcement Learning in Robotics",
+      "Educational Games and Gamification",
+      "AI-based Problem Solving and Planning",
+      "Artificial Intelligence Applications",
+      "Evolutionary Algorithms and Applications",
+      "Virtual Reality Applications and Impacts"
+    ],
+    "scope": "IEEE Conference on Games (IEEE CoG) is an academic research conference in Graphics, Augmented Reality and Games, Human-Centred Computing, covering topics including Artificial Intelligence in Games, Digital Games and Media, Reinforcement Learning in Robotics, Educational Games and Gamification, AI-based Problem Solving and Planning.",
+    "submission_deadlines": [
+      {
+        "deadline": "2027-03-02T11:59:59Z",
+        "decision_deadline": "2027-05-04T11:59:59Z",
+        "comment": "Full Technical Paper",
+        "year": 2027,
+        "edition_id": "cog27",
+        "timezone": "UTC",
+        "original_timezone": "AoE",
+        "original_deadlines": {
+          "deadline": "2027-03-01 23:59:59",
+          "decision_deadline": "2027-05-03 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "decision_deadline": "converted"
+        },
+        "link": "https://cog2027.u-aizu.ac.jp/",
+        "date": "August 2-5, 2027",
+        "place": "Aizuwakamatsu, Japan"
+      },
+      {
+        "deadline": "2027-05-16T11:59:59Z",
+        "decision_deadline": "2027-06-12T11:59:59Z",
+        "comment": "Auxiliary Paper",
+        "year": 2027,
+        "edition_id": "cog27",
+        "timezone": "UTC",
+        "original_timezone": "AoE",
+        "original_deadlines": {
+          "deadline": "2027-05-15 23:59:59",
+          "decision_deadline": "2027-06-11 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "decision_deadline": "converted"
+        },
+        "link": "https://cog2027.u-aizu.ac.jp/",
+        "date": "August 2-5, 2027",
+        "place": "Aizuwakamatsu, Japan"
+      }
+    ],
+    "homepage_url": "https://cog2027.u-aizu.ac.jp/"
   },
   {
     "id": "CONF-253",
@@ -1156,7 +1444,8 @@
       "Applications",
       "Corpus development and language resources",
       "Evaluation methods and user studies",
-      "linguistics"
+      "linguistics",
+      "COLING"
     ],
     "scope": "International Conference on Computational Linguistics (COLING) is an academic research conference in Theoretical Computer Science, Computational Theory and Mathematics, Computer Science Applications, covering topics including NLP, artificial intelligence, computational linguistics, Benchmarking and Evaluation, Computational Cognitive Modeling and Psycholinguistics.",
     "submission_deadlines": [
@@ -1228,7 +1517,9 @@
       "statistical learning theory",
       "computer science",
       "artificial intelligence",
-      "computation theory"
+      "computation theory",
+      "COLT",
+      "ML"
     ],
     "scope": "Annual Conference on Learning Theory (COLT) is an academic research conference in Machine Learning, Artificial Intelligence, covering topics including Design and analysis of learning algorithms, Statistical and computational complexity of learning, Optimization methods for learning, including online and stochastic optimization, Theory of artificial neural networks, including deep learning, Theoretical explanation of empirical phenomena in learning.",
     "submission_deadlines": [
@@ -1572,7 +1863,13 @@
       "Distributed systems security Electronic voting",
       "Hardware-based security",
       "Language-based security Network security",
-      "computer"
+      "computer",
+      "IEEE Computer Security Foundations Symposium",
+      "CSF",
+      "SEC",
+      "PRIV",
+      "CONF",
+      "CORE-A"
     ],
     "scope": "IEEE Computer Security Foundations Symposium (CSFW) is an academic research conference in Engineering (all), covering topics including security, privacy, Twitter, security economics, Special Sessions (NEW).",
     "submission_deadlines": [
@@ -1596,190 +1893,6 @@
       }
     ],
     "homepage_url": "https://www.ieee-security.org/TC/CSF2027/"
-  },
-  {
-    "id": "CONF-020",
-    "name": "Database Systems for Advanced Applications",
-    "acronym": "DASFAA",
-    "issn": null,
-    "eissn": null,
-    "publisher": null,
-    "core_rank": "B",
-    "subject_area": [
-      "Data Management and Data Science"
-    ],
-    "scope_keywords": [
-      "database systems",
-      "advanced and domain-specific d",
-      "data management for specialize",
-      "data science & intelligence an",
-      "Query processing and optimization",
-      "Indexing and storage systems",
-      "Data models and query languages",
-      "Databases for emerging hardware",
-      "Machine learning in databases",
-      "Data warehousing and Analytic DB",
-      "HTAP databases/Data lakehouses",
-      "Transaction management",
-      "Advanced and Domain-Specific Databases",
-      "Graph databases/vector databases",
-      "Temporal and spatial databases",
-      "Data streams and time series",
-      "Probabilistic and uncertain databases",
-      "Embedded and mobile databases",
-      "Knowledge management and RDF",
-      "Text and multimedia databases",
-      "Data Management for Specialized Applications",
-      "Data processing for VR/AR/MR",
-      "Social network data management",
-      "Statistical and scientific databases",
-      "Sensor and IoT data management",
-      "Cloud, parallel, and distributed databases",
-      "Blockchain data management",
-      "Data Science & Intelligence and Advanced Applications",
-      "RAG (retrieval-augmented generation)-inspired databases",
-      "Multi-modal LLM",
-      "Data mining and knowledge discovery",
-      "Graph and social network analytics",
-      "Neural networks and deep learning",
-      "Recommendation systems",
-      "Information retrieval and summarization",
-      "Semantic Web and knowledge graphs",
-      "Security, privacy, and trust",
-      "Bioinformatics and healthcare",
-      "Crowdsourcing and digital libraries",
-      "Web information systems",
-      "database",
-      "data science",
-      "data management",
-      "data engineering",
-      "Database core technology",
-      "Index and storage systems",
-      "Data model and query language",
-      "Machine learning for database",
-      "Data warehouse and OLAP",
-      "Domain-specific/advanced database systems",
-      "Data processing in VR/AR/MR",
-      "Graph data management",
-      "Data management in social networks",
-      "Data streams and time-series data",
-      "Knowledge management",
-      "Text databases",
-      "Multimedia databases",
-      "HCI for modern information systems",
-      "Natural language query interface",
-      "Probabilistic and uncertain data",
-      "Sensor data management",
-      "Cloud data management",
-      "Big Data data management (e.g, MapReduce, Spark)",
-      "Parallel and distributed database systems",
-      "Data semantics and data integration",
-      "Information integration",
-      "Blockchain",
-      "Data science and advanced applications",
-      "Data-driven AI technology",
-      "Neural network",
-      "Graph and social network analysis",
-      "RDF and knowledge graphs",
-      "Text and data mining",
-      "Advanced applications",
-      "Search and recommendation technology",
-      "Data quality and credibility",
-      "Bio and health informatics",
-      "Data science for epidemics (e.g., COVID-19)",
-      "Semantic Web and knowledge management",
-      "Crowd-sourcing",
-      "Data archive and digital library",
-      "Information extraction and summarization",
-      "Database theory",
-      "Deep learning-based query plan optimization",
-      "Learning-based database monitoring",
-      "Big data management",
-      "Spatial data management",
-      "Sequence and temporal data processing",
-      "Large-scale knowledge management",
-      "Multimedia data processing",
-      "Parallel and distributed databases",
-      "Real-time data management",
-      "Semantic Web and triple data management",
-      "XML, RDF and semi-structured data",
-      "Web data management",
-      "Technology and Practice",
-      "Epidemic propagation modeling for COVID-19 outbreak prediction",
-      "AI technologies in combating COVID-19 infodemic (e.g., misinformation, conspiracy theories and scams)",
-      "Interpretable and expert-driven AI for public health policy towards COVID-19",
-      "AI technologies for trend detection, analysis and tracing on contact networks",
-      "Multimodal behavior analysis for self-quarantined users",
-      "Conversational AI (e.g., chatbots and voice assistants) and virtual agents to provide instant help for self-quarantined users",
-      "Data semantics and integrity constraints",
-      "Network embedding",
-      "Distributed computing",
-      "Security, privacy and trust",
-      "Crowd sourcing",
-      "Search and information retrieval",
-      "Information recommendation",
-      "Database usability and HCI",
-      "Parallel, distributed & P2P systems",
-      "Medical data mining",
-      "Deep Web",
-      "Advanced database and Web applications",
-      "data mining",
-      "machine learning",
-      "artificial intelligence",
-      "big data",
-      "Bio & health Informatics",
-      "Blockchain, parallel & distributed systems",
-      "Crowdsourcing",
-      "Data archive and digital library Data mining",
-      "Information extraction and summarization Machine learning for database",
-      "IoT & sensor data management",
-      "Social network analytics",
-      "===========================================================================",
-      "databases",
-      "Data management in cloud computing",
-      "Data management in social network",
-      "Database system applications",
-      "Database usability",
-      "Social network and privacy",
-      "Text databases and information retrieval",
-      "XML and semi-structured data",
-      "information retrieval",
-      "Data management in various environments",
-      "Database system architectures and applications",
-      "Search technology",
-      "Semantic web and large-scale knowledge management",
-      "User interfaces for modern information systems",
-      "XML, semi-structured and graph data",
-      "Uncertain data and ranking",
-      "Time series and streams",
-      "Sensor networks and communications",
-      "Original papers on both theoretical and practical database research"
-    ],
-    "scope": "Database Systems for Advanced Applications (DASFAA) is an academic research conference in Data Management and Data Science, covering topics including database systems, advanced and domain-specific d, data management for specialize, data science & intelligence an, Query processing and optimization.",
-    "submission_deadlines": [
-      {
-        "deadline": "2026-11-26T11:59:59Z",
-        "decision_deadline": "2027-01-26T11:59:59Z",
-        "comment": "Research papers",
-        "year": 2027,
-        "edition_id": "dasfaa27",
-        "timezone": "UTC",
-        "original_timezone": "AoE",
-        "original_deadlines": {
-          "deadline": "2026-11-25 23:59:59",
-          "decision_deadline": "2027-01-25 23:59:59"
-        },
-        "deadline_dates": {},
-        "utc_status": {
-          "deadline": "converted",
-          "decision_deadline": "converted"
-        },
-        "link": "https://dasfaa2027.github.io/",
-        "date": "May 27-30, 2027",
-        "place": "Shenyang, China"
-      }
-    ],
-    "homepage_url": "https://dasfaa2027.github.io/"
   },
   {
     "id": "CONF-290",
@@ -1926,7 +2039,12 @@
       "network",
       "distributed",
       "Student Forum: For PhD students only -- mid-length presentations about works-in-progress (3 printed pages)",
-      "Poster Papers: Present and discuss emerging research results in a highly interactive, individually based manner (4 printed pages)"
+      "Poster Papers: Present and discuss emerging research results in a highly interactive, individually based manner (4 printed pages)",
+      "The International Conference on Dependable Systems and Networks",
+      "DSN",
+      "SEC",
+      "CONF",
+      "CORE-A"
     ],
     "scope": "International Conference on Dependable Systems and Networks (DSN) is an academic research conference in Distributed Computing and Systems Software, Computer Systems Engineering, covering topics including conferences, dependability, systems, networks, workshops.",
     "submission_deadlines": [
@@ -2028,7 +2146,9 @@
       "machine learning",
       "multi-agent systems",
       "computational intelligence",
-      "######################################################################"
+      "######################################################################",
+      "ECAI",
+      "ML"
     ],
     "scope": "European Conference on Artificial Intelligence (ECAI) is an academic research conference in Artificial Intelligence, Computer Vision and Multimedia Computation, Machine Learning, covering topics including artificial intelligence, computer vision, data mining, machine learning, multi-agent systems.",
     "submission_deadlines": [
@@ -2110,53 +2230,6 @@
       }
     ],
     "homepage_url": "https://2027.ecoop.org/"
-  },
-  {
-    "id": "CONF-028",
-    "name": "European Symposium on Artificial Neural Networks, Computational Intelligence and Machine Learning",
-    "acronym": "ESANN",
-    "issn": null,
-    "eissn": null,
-    "publisher": null,
-    "core_rank": "B",
-    "subject_area": [
-      "Machine Learning"
-    ],
-    "scope_keywords": [
-      "artificial intelligence",
-      "machine learning",
-      "neural networks",
-      "pattern recognition",
-      "THEORY and MODELS INFORMATION PROCESSING and APPLICATIONS",
-      "Statistical and mathematical aspects of learning Data mining",
-      "Feedforward models Signal processing and modeling",
-      "Kernel machines Approximation and identification",
-      "Graphical models, EM and Bayesian learning Classification and clustering"
-    ],
-    "scope": "European Symposium on Artificial Neural Networks, Computational Intelligence and Machine Learning (ESANN) is an academic research conference in Machine Learning, covering topics including artificial intelligence, machine learning, neural networks, pattern recognition, THEORY and MODELS INFORMATION PROCESSING and APPLICATIONS.",
-    "submission_deadlines": [
-      {
-        "deadline": "2026-11-26T11:59:59Z",
-        "decision_deadline": "2027-01-23T11:59:59Z",
-        "year": 2027,
-        "edition_id": "esann27",
-        "timezone": "UTC",
-        "original_timezone": "UTC-8",
-        "original_deadlines": {
-          "deadline": "2026-11-26 03:59:59",
-          "decision_deadline": "2027-01-23 03:59:59"
-        },
-        "deadline_dates": {},
-        "utc_status": {
-          "deadline": "converted",
-          "decision_deadline": "converted"
-        },
-        "link": "https://www.esann.org/",
-        "date": "April 21 - 23, 2027",
-        "place": "Bruges, Belgium and Online"
-      }
-    ],
-    "homepage_url": "https://www.esann.org/"
   },
   {
     "id": "CONF-029",
@@ -2335,7 +2408,13 @@
       "Metrics",
       "Privacy-preserving systems",
       "europe",
-      "Usable security and privacy"
+      "Usable security and privacy",
+      "IEEE European Symposium on Security and Privacy",
+      "EUROSP",
+      "SEC",
+      "PRIV",
+      "CONF",
+      "CORE-A"
     ],
     "scope": "IEEE European Symposium on Security and Privacy (EuroS&P) is an academic research conference in Cybersecurity and Privacy, covering topics including security, privacy, cybersecurity, software engineering, computer security.",
     "submission_deadlines": [
@@ -2508,7 +2587,12 @@
       "database management",
       "information retrieval",
       "flexible querying",
-      "intelligent techniques"
+      "intelligent techniques",
+      "Key Techniques: Semantic Web, soft computing, non-classical logics, LLMs",
+      "Conference Mode: In-person (online participation upon request)",
+      "General Chairs: Gloria Bordogna and Giuseppe Psaila",
+      "Fostering a key shift from managing uncertainty and imprecision in databases and",
+      "Presenting and discussing theoretical and applied-research problems,"
     ],
     "scope": "Flexible Query-Answering Systems (FQAS) is an academic research conference in Data Management and Data Science, covering topics including intelligent systems, artificial intelligence, NLP, databases, Standing at the intersection of databases, knowledge representation,.",
     "submission_deadlines": [
@@ -2542,6 +2626,56 @@
       }
     ],
     "homepage_url": "https://fqas.org/fqas2027"
+  },
+  {
+    "id": "CONF-414",
+    "name": "Fast Software Encryption",
+    "acronym": "FSE",
+    "issn": null,
+    "eissn": null,
+    "publisher": null,
+    "core_rank": "B",
+    "subject_area": [
+      "Cybersecurity and Privacy"
+    ],
+    "scope_keywords": [
+      "Software Engineering Research",
+      "Software Testing and Debugging Techniques",
+      "Software Engineering Techniques and Practices",
+      "Advanced Software Engineering Methodologies",
+      "Logic, programming, and type systems",
+      "Formal Methods in Verification",
+      "Software System Performance and Reliability",
+      "Model-Driven Software Engineering Techniques"
+    ],
+    "scope": "Fast Software Encryption (FSE) is an academic research conference in Cybersecurity and Privacy, covering topics including Software Engineering Research, Software Testing and Debugging Techniques, Software Engineering Techniques and Practices, Advanced Software Engineering Methodologies, Logic, programming, and type systems.",
+    "submission_deadlines": [
+      {
+        "deadline": "2026-12-02T11:59:59Z",
+        "rebuttal_deadline": "2027-01-09T11:59:59Z",
+        "decision_deadline": "2027-02-02T11:59:59Z",
+        "comment": "ToSC, Volume 2027, Issue 1 Submission deadline",
+        "year": 2027,
+        "edition_id": "iacr-fse27",
+        "timezone": "UTC",
+        "original_timezone": "UTC-12",
+        "original_deadlines": {
+          "deadline": "2026-12-01 23:59:59",
+          "decision_deadline": "2027-02-01 23:59:59",
+          "rebuttal_deadline": "2027-01-08 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "decision_deadline": "converted",
+          "rebuttal_deadline": "converted"
+        },
+        "link": "https://fse.iacr.org/2027/",
+        "date": "May 24-28, 2027",
+        "place": "Maastricht, Netherlands"
+      }
+    ],
+    "homepage_url": "https://fse.iacr.org/2027/"
   },
   {
     "id": "CONF-421",
@@ -2655,7 +2789,10 @@
       "Mobile computing",
       "Affective interfaces",
       "Usable privacy and security",
-      "artificial intelligence"
+      "artificial intelligence",
+      "International Workshop on Genetic Improvement",
+      "GI",
+      "WO"
     ],
     "scope": "Graphics Interface (GI) is an academic research conference in Computer Graphics and Computer-Aided Design, covering topics including computer graphics, HCI, graphics, interface, human computer interaction.",
     "submission_deadlines": [
@@ -2843,7 +2980,28 @@
       "Smart world models and cloud computing",
       "Applications – Communities on the move",
       "Socialization – Ambient work and living",
-      "Call for Contributions"
+      "Call for Contributions",
+      "Smart architectures and enablers for data sharing",
+      "Cryptography and cryptology",
+      "5G/6G technologies and ad-hoc wireless networks",
+      "Data models, analytics, and big data management",
+      "Quantum and cloud computing",
+      "Social networks, open data, and distributed coworking",
+      "Barrier-free collaboration, publishing, and eLearning",
+      "Recommender solutions and chat bots",
+      "Virtual & augmented reality, robotics, and mobile e-sports",
+      "Intelligent traffic, logistics, and connected cars",
+      "Distributed work challenges and eHealth-assisted living",
+      "Machine Learning, human-centered AI, and governance",
+      "Smart home, energy control, and public infrastructure",
+      "Internet of things and dynamic sensor networks",
+      "Cyber- and information security",
+      "Matrix Chat: #i4cs-conference:academiccloud.de",
+      "Sebastian Apel, THI, Ingolstadt, Germany",
+      "Gerald Eichler, Deutsche Telekom, Technology & Innovation, Darmstadt, Germany",
+      "Christian Erfurth, University of Applied Sciences Jena, Germany",
+      "Günter Fahrnberger, University of Hagen, Germany",
+      "Full Participant Rate: € 450"
     ],
     "scope": "International Conference on Innovations for Community Services (was Innovative Internet Computer Systems IICS until 2014) (I4CS) is an academic research conference in Applied Computing, covering topics including social networks, information technology, intelligent systems, computer science, Technology.",
     "submission_deadlines": [
@@ -3211,7 +3369,9 @@
       "robot planning",
       "search for planning and scheduling",
       "Author and Reviewer Guidelines",
-      "arificial intelligence"
+      "arificial intelligence",
+      "ICAPS",
+      "AP"
     ],
     "scope": "International Conference on Automated Planning and Scheduling (ICAPS) is an academic research conference in Artificial Intelligence, Computer Science Applications, Information Systems and Management, covering topics including schedule optimization, automated planning, supply chain management, industry 4.0, planning.",
     "submission_deadlines": [
@@ -3266,6 +3426,35 @@
       "distributed computing",
       "cryptocurrencies",
       "distributed ledgers",
+      "Distributed Consensus & Fault‑Tolerance Algorithms",
+      "Blockchain Platforms & Off‑chain Technologies",
+      "Distributed Database Technologies for Blockchain",
+      "Storage Solutions & Data‑Availability Verification",
+      "Blockchain Interoperability & Cross‑chain Mechanisms",
+      "Performance, Scalability & Sustainability Issues",
+      "Transaction & Network Monitoring, Measurement & Analysis",
+      "Simulation Tools",
+      "Blockchain‑based Applications & Services",
+      "Large Language Models and Blockchain",
+      "Agentic AI in Blockchain",
+      "Decentralised App Development",
+      "Smart‑Contracts Engineering and Verification",
+      "Security, Privacy & Forensics",
+      "Token Economy",
+      "Regulations & Policies in Cryptocurrencies",
+      "Novel Mechanisms for Crypto‑Asset Creation, Custody & Exchange",
+      "Anonymity and Criminal Activities in Cryptocurrencies",
+      "Risk Management for Crypto Assets",
+      "Distributed & Decentralised Trust",
+      "Decentralised Internet Infrastructure",
+      "Decentralised Financial Services",
+      "Blockchain for IoT / Cyber‑Physical Systems",
+      "Blockchain & Machine Learning / Artificial Intelligence",
+      "Blockchain for Metaverse & Digital Twins",
+      "Full papers .............................................. up to 8 pages",
+      "Short papers ............................................. up to 4 pages",
+      "Poster papers ............................................ up to 2 pages",
+      "Systematization‑of‑Knowledge (SoK) papers ............... up to 16 pages",
       "smart contracts",
       "smart contract",
       "privacy preserving",
@@ -3445,7 +3634,60 @@
       "parallel/distributed computing",
       "computer science",
       "big data",
-      "complex systems"
+      "complex systems",
+      "Piotr Faliszewski, AGH University of Kraków, Poland",
+      "Philipp Neumann, DESY | University of Hamburg, Germany",
+      "Hector Zenil, King’s College London | Algocyte, UK",
+      "ICCS 2027",
+      "International Conference on Computational Science",
+      "Problem Solving Environments",
+      "Advanced Numerical Algorithms",
+      "Mixed-precision Modelling Algorithms",
+      "New Algorithmic Approaches to Computational Kernels and Applications",
+      "Web- and Grid-based Simulation and Computing",
+      "Parallel and Distributed Computing",
+      "Advanced Computing Architectures and New Programming Models",
+      "Extreme-Scale Data Management and I/O in Computational Science Applications",
+      "Complex Systems: Modeling and Simulation",
+      "Complex Networks Models and High Performance simulations",
+      "System Dynamics Models",
+      "Artificial Intelligence in Scientific Computing",
+      "Large Language Models in Scientific Computing",
+      "Modelling Approaches using Unconventional Computing",
+      "Massive Agent Based Models",
+      "Uncertainty Quantification",
+      "Approaches for Automated Simulation Development",
+      "Hybrid Computational Methods",
+      "Applications of Computation as a Scientific Paradigm",
+      "Visualization and Virtual Reality as Applied to Computational Science",
+      "Computational Physics",
+      "Large Scale Scientific Instruments",
+      "Quantum Computing",
+      "Medical and Biomedical Computational Science",
+      "Computational Humanities",
+      "Computational Sociology",
+      "Computational Models of Cognition and Behavior",
+      "Strategic Behavior Modeling and Market Design",
+      "Education in Computational Science",
+      "Derek Groen, Brunel University London, UK",
+      "Marcin Los",
+      "Tomasz Sluzalec",
+      "Peter M.A. Sloot, University of Amsterdam, The Netherlands",
+      "Jack Dongarra, University of Tennessee, USA",
+      "Valeria Krzhizhanovskaya, University of Amsterdam, The Netherlands",
+      "Maciej Paszynski, AGH University of Krakow. Poland",
+      "Quanling Deng, Tsinghua University, China",
+      "Amanda S. Barnard, Australian National University. Australia",
+      "Yongjie Jessica Zhang, Carnegie Mellon University. USA",
+      "Andrew Adamatzky, University of the West of England Bristol, UK",
+      "George Karniadakis, Brown University, USA",
+      "Amanda Randles, Duke University, USA",
+      "Christian Schroer, DESY | University of Hamburg, Germany",
+      "ICCS 2026",
+      "Alan Serrano, Brunel University London, UK",
+      "Maciej Paszynski, AGH University of Krakow, Poland",
+      "Amanda S. Barnard, Australian National University, Australia",
+      "Yongjie Jessica Zhang, Carnegie Mellon University, USA"
     ],
     "scope": "International Conference on Computational Science (ICCS) is an academic research conference in Applied Computing, covering topics including computational science, modelling, simulation, HPC, modeling.",
     "submission_deadlines": [
@@ -3712,6 +3954,8 @@
       "cyber-physical systems",
       "knowledge-based systems",
       "big data",
+      "ICDM",
+      "DM",
       "time series",
       "anomaly detection",
       "neural networks",
@@ -3864,6 +4108,8 @@
       "image/video coding and transmi",
       "image/video storage, retrieval",
       "Image/video coding and transmission: Still image coding, video coding, stereoscopic and 3-D coding, distributed source coding, image/video transmission",
+      "ICIP",
+      "CV",
       "few shot",
       "object detection",
       "image compression",
@@ -3911,101 +4157,6 @@
       }
     ],
     "homepage_url": "https://2027.ieeeicip.org/"
-  },
-  {
-    "id": "CONF-046",
-    "name": "International Conference on Information Technology and Applications",
-    "acronym": "ICITA",
-    "issn": null,
-    "eissn": null,
-    "publisher": null,
-    "core_rank": "Australasian C",
-    "subject_area": [
-      "Applied Computing"
-    ],
-    "scope_keywords": [
-      "information technology",
-      "AI",
-      "data science",
-      "cyber security",
-      "cybersecurity",
-      "data processing",
-      "computer",
-      "communication",
-      "software engineering",
-      "Agents, Datamining and Ontologies",
-      "Artificial Intelligence, Machine Intelligence and Information Fusion",
-      "Augmented and Virtual Reality",
-      "Biometrics and Bioinformatics",
-      "Computer Huamn Interaction",
-      "Computer Graphics and Multimedia",
-      "Computer Vision and Image Processing",
-      "Data Structure and Algorithm",
-      "Digital Evolution",
-      "Distributed and Parallel Computing",
-      "Electronic Design Automation",
-      "Fuzzy logic and Reasoning",
-      "Games and Entertainment",
-      "Genetic, Evolutional, Computational Intelligence",
-      "GIS and Remote Sensing",
-      "Handheld Devices and Systems",
-      "Heuristic and Semantics",
-      "Information and Communication Systems",
-      "Intelligent and Multi-agent Control Systems",
-      "Information Technology in Accounting",
-      "Information Technology in Business Administration",
-      "Information Technology in Design, Architecture and Building",
-      "Information Technology in Education",
-      "Information Technology in Finance and Economy",
-      "Information Technology in Governance and Government Policy Making",
-      "Information Technology in Humanities and Social Sciences",
-      "Information Technology in Law",
-      "Information Technology in Literature and Art",
-      "Information Technology in Mechtronics and Applications",
-      "Information Technology in Medicine and Health Care",
-      "Mobile Data Communications",
-      "Operating Systems",
-      "Programming Tools and Compilers",
-      "Signal and Information Processing",
-      "Simulation Methodology",
-      "Sustainable Energy Management and Environmental Issues",
-      "System and Information Management",
-      "Telecommunication and Information Networking",
-      "Telemedicine and Biomedical Applications",
-      "it applications"
-    ],
-    "scope": "International Conference on Information Technology and Applications (ICITA) is an academic research conference in Applied Computing, covering topics including information technology, AI, data science, cyber security, cybersecurity.",
-    "submission_deadlines": [
-      {
-        "deadline": null,
-        "decision_deadline": null,
-        "camera_ready_deadline": null,
-        "comment": "WikiCFP labelled date table",
-        "year": 2027,
-        "edition_id": "wikicfp-188646",
-        "timezone": "UTC",
-        "original_timezone": null,
-        "original_deadlines": {
-          "deadline": "2027-06-20",
-          "decision_deadline": "2027-08-26",
-          "camera_ready_deadline": "2027-09-10"
-        },
-        "deadline_dates": {
-          "deadline": "2027-06-20",
-          "decision_deadline": "2027-08-26",
-          "camera_ready_deadline": "2027-09-10"
-        },
-        "utc_status": {
-          "deadline": "date_only",
-          "decision_deadline": "date_only",
-          "camera_ready_deadline": "date_only"
-        },
-        "link": "https://www.icita.world/archive/2027",
-        "date": "Oct 18, 2027 - Oct 20, 2027",
-        "place": "Las Vegas, USA"
-      }
-    ],
-    "homepage_url": "https://www.icita.world/archive/2027"
   },
   {
     "id": "CONF-523",
@@ -4109,6 +4260,8 @@
       "welcome researchers, developers, and practitioners to organize workshops in",
       "conjunction with the ICME2009 main conference. Interested organizers please directly",
       "Medical signal processing",
+      "ICME",
+      "CV",
       "object detection",
       "semi supervised",
       "few shot",
@@ -4184,7 +4337,9 @@
       "artificial intelligence",
       "deep learning",
       "computer science",
-      "statistics"
+      "statistics",
+      "ICML",
+      "ML"
     ],
     "scope": "International Conference on Machine Learning (ICML) is an academic research conference in Machine Learning, covering topics including machine learning, learning theory, optimization, probabilistic inference, General Machine Learning (active learning, clustering, online learning, ranking, reinforcement learning, supervised, semi- and self-supervised learning, time series analysis, etc.).",
     "submission_deadlines": [
@@ -4443,7 +4598,9 @@
       "Retrieval from multimodal lifelogs",
       "Database architectures for storage and retrieval",
       "Novel multimedia data management systems and applications",
-      "Applications in forensic, biomedical image and video collections"
+      "Applications in forensic, biomedical image and video collections",
+      "ICMR",
+      "CV"
     ],
     "scope": "ACM SIGMM International Conference on Multimedia Retrieval (ICMR) is an academic research conference in Computer Vision and Multimedia Computation, Data Management and Data Science, covering topics including artificial intelligence, computer science, machine learning, multimedia, Multimedia content-based search and retrieval systems.",
     "submission_deadlines": [
@@ -4498,7 +4655,9 @@
       "Track 1: Artificial Intelligence, Machine Learning for Pattern Analysis",
       "statistical, syntactic and structural pattern recognition",
       "classification and clustering",
-      "artificial neural networks architectures and models"
+      "artificial neural networks architectures and models",
+      "ICPR",
+      "ML"
     ],
     "scope": "International Conference on Pattern Recognition (ICPR) is an academic research conference in Computer Vision and Pattern Recognition, covering topics including Artificial Intelligence, Pattern Recognition and Machine Learning, Computer and Robot Vision, Image, Speech, Signal and Video Processing, Biometrics and Human Computer Interaction, Document Analysis and Recognition.",
     "submission_deadlines": [
@@ -4528,6 +4687,55 @@
       }
     ],
     "homepage_url": "https://www.icpr2027.com/"
+  },
+  {
+    "id": "CONF-542",
+    "name": "ACM International Conference on Supercomputing",
+    "acronym": "ICS",
+    "issn": null,
+    "eissn": null,
+    "publisher": "Association for Computing Machinery",
+    "core_rank": "A",
+    "subject_area": [
+      "Computer Science (all)"
+    ],
+    "scope_keywords": [
+      "Parallel Computing and Optimization Techniques",
+      "Distributed and Parallel Computing Systems",
+      "Embedded Systems Design Techniques",
+      "Computer Graphics and Visualization Techniques",
+      "Distributed systems and fault tolerance",
+      "Interconnection Networks and Systems",
+      "Logic, programming, and type systems",
+      "Matrix Theory and Algorithms"
+    ],
+    "scope": "ACM International Conference on Supercomputing (ICS) is an academic research conference in Computer Science (all), covering topics including Parallel Computing and Optimization Techniques, Distributed and Parallel Computing Systems, Embedded Systems Design Techniques, Computer Graphics and Visualization Techniques, Distributed systems and fault tolerance.",
+    "submission_deadlines": [
+      {
+        "abstract_deadline": "2026-12-02T11:59:59Z",
+        "deadline": "2026-12-08T11:59:59Z",
+        "decision_deadline": "2027-03-13T11:59:59Z",
+        "year": 2027,
+        "edition_id": "ics27",
+        "timezone": "UTC",
+        "original_timezone": "AoE",
+        "original_deadlines": {
+          "deadline": "2026-12-07 23:59:59",
+          "abstract_deadline": "2026-12-01 23:59:59",
+          "decision_deadline": "2027-03-12 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "abstract_deadline": "converted",
+          "decision_deadline": "converted"
+        },
+        "link": "https://klab-ai3.github.io/ics2027/",
+        "date": "June 5-8, 2027",
+        "place": "Atlanta, Georgia, USA"
+      }
+    ],
+    "homepage_url": "https://klab-ai3.github.io/ics2027/"
   },
   {
     "id": "CONF-051",
@@ -4576,6 +4784,10 @@
       "Evolution and reengineering of business models and processes",
       "Maintenance-related testing (e.g., regression testing)",
       "UVic Engineering and Computer Science building — ECS",
+      "International Conference on Software Maintenance and Evolution - Research Track",
+      "ICSME",
+      "CO",
+      "RPT",
       "program repair",
       "deep learning",
       "machine learning",
@@ -4648,7 +4860,9 @@
       "Studies of digital humanities (culture, history, arts) using social media",
       "Psychological, personality-based and ethnographic studies of social media",
       "Analysis of the relationship between social media and mainstream media",
-      "Qualitative and quantitative studies of social media"
+      "Qualitative and quantitative studies of social media",
+      "ICWSM",
+      "DM"
     ],
     "scope": "The International AAAI Conference on Web and Social Media (ICWSM) is an academic research conference in Applied Computing, Data Management and Data Science, covering topics including social media, computational social science, web, Studies of digital humanities (culture, history, arts) using social media, Psychological, personality-based and ethnographic studies of social media.",
     "submission_deadlines": [
@@ -4729,158 +4943,48 @@
     "homepage_url": "https://idc.acm.org/2027/"
   },
   {
-    "id": "CONF-056",
-    "name": "The International Conference on Intelligent Environments",
-    "acronym": "IE",
+    "id": "CONF-583",
+    "name": "IFIP International Information Security Conference",
+    "acronym": "SEC",
     "issn": null,
     "eissn": null,
     "publisher": null,
     "core_rank": "B",
     "subject_area": [
-      "Artificial Intelligence"
+      "Cybersecurity and Privacy"
     ],
     "scope_keywords": [
-      "smart cities",
-      "intelligent environments",
-      "pervasive computing",
-      "internet of things",
-      "Smart Spaces & Cities",
-      "Health & Ambient Living",
-      "AI & Machine Learning",
-      "Edge & Adaptive Systems",
-      "Trustworthy AI",
-      "Multimodal Sensing",
-      "IoT & Pervasive Computing",
-      "Human-Computer Interaction",
-      "Mixed Reality",
-      "Robotics & Actuation",
-      "Software & Digital Twins",
-      "Evaluation & Impact",
-      "IOT",
-      "sensors",
-      "ambient intelligence",
-      "mobile computing",
-      "Smart spaces",
-      "Smart communities",
-      "Multimodal interaction",
-      "Robotic companions",
-      "Artificial intelligence",
-      "Middleware",
-      "Architecture",
-      "Virtual/Mixed reality",
-      "Collaborative tools",
-      "Sensors and actuators",
-      "Industry 4.0",
-      "Smart buildings",
-      "Smart education",
-      "Smart healthcare tech",
-      "Context awareness",
-      "Energy Efficiency",
-      "Ambient Assisted Living",
-      "Evaluation and Corpora",
-      "Evaluation Paradigms",
-      "Data Acquisition",
-      "Labelling and Data Sets",
-      "User Studies",
-      "Signal Processing (incl. audio and images)",
-      "Smart homes, buildings, vehicles, and cities",
-      "Smart spaces and communities",
-      "Smart agriculture, education, and healthcare",
-      "Robotics applied to smart environments (SEs)",
-      "Artificial intelligence and Computational intelligence",
-      "Pervasive and ubiquitous computing",
-      "Smart environment evaluation paradigms",
-      "Signal processing (incl. audio and image) for SEs",
-      "Software engineering applied to SEs",
-      "SPECIAL SESSIONS",
-      "IOTS",
-      "ubicomp",
-      "ambient intelligent",
-      "+Ambient intelligence",
-      "+Ubiquitous/Pervasive computing",
-      "+Smart educational technology",
-      "+Context awareness",
-      "+Sustainable design",
-      "+HCI, UX, IdX",
-      "+Smart cities, Smart buildings",
-      "+Wearables, IoT",
-      "+AAL",
-      "+Robotics",
-      "+Sensors",
-      "+Wireless sensor networks",
-      "+Artificial intelligence",
-      "+Virtual/Mixed reality",
-      "+Computational intelligence",
-      "+Middleware",
-      "+Mobile computing",
-      "+Architecture and interaction design",
-      "+Design and reliability of systems",
-      "+Cybersecurity",
-      "+Data Analysis and Visualization",
-      "smart environments",
-      "social network",
-      "SPECIAL SESSION ON",
-      "Understanding Smart Environments through the Social Networks",
-      "Machine learning and data mining in social networks;",
-      "Social network applications and services for innovative smart environments;",
-      "Security, trust and reputation in social networks;",
-      "Information propagation;",
-      "Topics, trends, and knowledge discovery;",
-      "Social network simulation and modelling;",
-      "Large-scale data representation for social network analysis;",
-      "Big data and social media;",
-      "Collaborative social systems;",
-      "Ubiquitous/Pervasive computing",
-      "HCI",
-      "Security",
-      "Wearables",
-      "Robotics",
-      "Computational intelligence",
-      "Architecture and interaction design",
-      "Sustainability",
-      "Smart educational technology",
-      "AAL",
-      "Wireless sensor networks",
-      "Design and reliability of systems",
-      "Sustainable design",
-      "machine learning",
-      "smart home",
-      "activity recognition",
-      "deep learning",
-      "human activity"
+      "IFIP International Information Security and Privacy Conference",
+      "IFIPSEC",
+      "SEC",
+      "CONF",
+      "CORE-B"
     ],
-    "scope": "The International Conference on Intelligent Environments (IE) is an academic research conference in Artificial Intelligence, covering topics including smart cities, intelligent environments, pervasive computing, internet of things, Smart Spaces & Cities.",
+    "scope": "IFIP International Information Security Conference (SEC) is an academic research conference in Cybersecurity and Privacy, covering topics including IFIP International Information Security and Privacy Conference, IFIPSEC, CONF, CORE-B.",
     "submission_deadlines": [
       {
-        "deadline": null,
-        "decision_deadline": null,
-        "camera_ready_deadline": null,
-        "comment": "WikiCFP labelled date table",
+        "deadline": "2026-12-16T11:59:59Z",
+        "decision_deadline": "2027-02-19T11:59:59Z",
+        "comment": "Full papers",
         "year": 2027,
-        "edition_id": "wikicfp-201241",
+        "edition_id": "sec27",
         "timezone": "UTC",
-        "original_timezone": null,
+        "original_timezone": "AoE",
         "original_deadlines": {
-          "deadline": "2026-12-01",
-          "decision_deadline": "2027-02-22",
-          "camera_ready_deadline": "2027-03-30"
+          "deadline": "2026-12-15 23:59:59",
+          "decision_deadline": "2027-02-18 23:59:59"
         },
-        "deadline_dates": {
-          "deadline": "2026-12-01",
-          "decision_deadline": "2027-02-22",
-          "camera_ready_deadline": "2027-03-30"
-        },
+        "deadline_dates": {},
         "utc_status": {
-          "deadline": "date_only",
-          "decision_deadline": "date_only",
-          "camera_ready_deadline": "date_only"
+          "deadline": "converted",
+          "decision_deadline": "converted"
         },
-        "link": "https://ie2027.mk",
-        "date": "Jun 21, 2027 - Jun 25, 2027",
-        "place": "North Macedonia"
+        "link": "https://ifipsec.org/",
+        "date": "June 14-16, 2027",
+        "place": "Linköping University, Linköping, Sweden"
       }
     ],
-    "homepage_url": "https://ie2027.mk"
+    "homepage_url": "https://ifipsec.org/"
   },
   {
     "id": "CONF-057",
@@ -4904,7 +5008,9 @@
       "Domain Adaptation and Few-Shot Learning",
       "Constraint Satisfaction and Optimization",
       "Reinforcement Learning in Robotics",
-      "Natural Language Processing Techniques"
+      "Natural Language Processing Techniques",
+      "IJCAI",
+      "ML"
     ],
     "scope": "International Joint Conference on Artificial Intelligence (IJCAI) is an academic research conference in Artificial Intelligence, covering topics including artificial intelligence, computational intelligence, data science, Logic, Reasoning, and Knowledge, AI-based Problem Solving and Planning.",
     "submission_deadlines": [
@@ -5143,7 +5249,13 @@
       "communications",
       "communication",
       "internet",
-      "measurement"
+      "measurement",
+      "ACM Internet Measurement Conference",
+      "IMC",
+      "SEC",
+      "PRIV",
+      "CONF",
+      "CORE-A"
     ],
     "scope": "ACM Internet Measurement Conference (IMC) is an academic research conference in Distributed Computing and Systems Software, covering topics including networking, mesurements, security, performance, measurements.",
     "submission_deadlines": [
@@ -5252,7 +5364,9 @@
       "Topic Modeling",
       "Emotion and Mood Recognition",
       "Voice and Speech Disorders",
-      "Advanced Adaptive Filtering Techniques"
+      "Advanced Adaptive Filtering Techniques",
+      "InterSpeech",
+      "SP"
     ],
     "scope": "Conference of the International Speech Communication Association (InterSpeech) is an academic research conference in Language and Linguistics, Human-Computer Interaction, Signal Processing, covering topics including Speech Recognition and Synthesis, Speech and Audio Processing, Music and Audio Processing, Natural Language Processing Techniques, Speech and dialogue systems.",
     "submission_deadlines": [
@@ -5303,6 +5417,8 @@
       "intelligent systems",
       "intelligent robots",
       "industrial electronics",
+      "IROS",
+      "RO",
       "reinforcement learning",
       "pose estimation",
       "multi agent",
@@ -5346,62 +5462,6 @@
       }
     ],
     "homepage_url": "https://2027.ieee-iros.org/"
-  },
-  {
-    "id": "CONF-630",
-    "name": "ISC High Performance (was International Supercomputing Conference)",
-    "acronym": "ISC",
-    "issn": null,
-    "eissn": null,
-    "publisher": null,
-    "core_rank": "National/Regional",
-    "subject_area": [
-      "Distributed Computing and Systems Software",
-      "Computer Systems Engineering"
-    ],
-    "scope_keywords": [
-      "high performance computing",
-      "artificial intelligence",
-      "data alanytics",
-      "quantum computing",
-      "sustainability"
-    ],
-    "scope": "ISC High Performance (was International Supercomputing Conference) is an academic research conference in Distributed Computing and Systems Software, Computer Systems Engineering, covering topics including high performance computing, artificial intelligence, data alanytics, quantum computing, sustainability.",
-    "submission_deadlines": [
-      {
-        "deadline": null,
-        "abstract_deadline": null,
-        "decision_deadline": null,
-        "camera_ready_deadline": null,
-        "comment": "WikiCFP labelled date table",
-        "year": 2027,
-        "edition_id": "wikicfp-203803",
-        "timezone": "UTC",
-        "original_timezone": null,
-        "original_deadlines": {
-          "deadline": "2026-12-21",
-          "abstract_deadline": "2026-12-14",
-          "decision_deadline": "2027-03-15",
-          "camera_ready_deadline": "2027-04-08"
-        },
-        "deadline_dates": {
-          "deadline": "2026-12-21",
-          "abstract_deadline": "2026-12-14",
-          "decision_deadline": "2027-03-15",
-          "camera_ready_deadline": "2027-04-08"
-        },
-        "utc_status": {
-          "deadline": "date_only",
-          "abstract_deadline": "date_only",
-          "decision_deadline": "date_only",
-          "camera_ready_deadline": "date_only"
-        },
-        "link": "https://isc-hpc.com/submissions/research-paper/",
-        "date": "Jun 7, 2027 - Jun 11, 2027",
-        "place": "Hamburg, Germany"
-      }
-    ],
-    "homepage_url": "https://isc-hpc.com/submissions/research-paper/"
   },
   {
     "id": "CONF-063",
@@ -5643,148 +5703,6 @@
     "homepage_url": "https://ispass.org/2027/"
   },
   {
-    "id": "CONF-067",
-    "name": "International Symposium on Parallel and Distributed Computing",
-    "acronym": "ISPDC",
-    "issn": null,
-    "eissn": null,
-    "publisher": null,
-    "core_rank": "C",
-    "subject_area": [
-      "Distributed Computing and Systems Software"
-    ],
-    "scope_keywords": [
-      "distributed systems",
-      "parallel systems",
-      "HPC",
-      "parallel computing",
-      "computing continuum",
-      "distributed computing",
-      "cloud computing",
-      "performance modeling",
-      "cloud and security",
-      "architecture",
-      "system architectures for paral",
-      "high performance computing and",
-      "parallel computing and algorit",
-      "cloud computing and edge compu",
-      "high performance computing",
-      "System Architectures for Parallel and Distributed Computing",
-      "Multi-Cores, Virtualization",
-      "Clusters and Grid Computing",
-      "Methods and Tools for Parallel and Distributed Programming",
-      "Embedded, Mobile and Networking Environments",
-      "System Architecture and System Software for In-Memory Computing",
-      "Innovative System Architecture for Big Data Processing",
-      "System Architecture for Graph Computing/Processing",
-      "Interconnect Architecture for HPC and Data Centers",
-      "High Performance Computing and Large Scale Applications",
-      "Tools and Environments for Parallel Program Design/Analysis",
-      "Scalable Algorithms and Applications",
-      "Urban Networks and Applications, Vehicular Networks",
-      "Parallel, Distributed and Mobile big-Data Management",
-      "Parallel Computing and Algorithms",
-      "Parallel Programming Paradigms and APIs",
-      "GPU Programming",
-      "Bio-inspired Parallel Algorithms",
-      "Big Data and Graph Analytics",
-      "Algorithms, Models and Formal Verification",
-      "Distributed and Embedded Computing",
-      "Collaborative Computing, P2P Computing",
-      "Mobile and Ubiquitous Computing",
-      "Web Services and Internet Computing",
-      "Distributed Software Components, Multi-agent Systems",
-      "Parallel Embedded Systems Programming",
-      "Highly Embedded Parallel Systems Support for Programming",
-      "FPGA and SoC Solutions",
-      "Interactivity",
-      "Real-time Distributed and Parallel Systems",
-      "Visualisation of Massively Parallel Data",
-      "IoT, Social Networks",
-      "IoT Architectures and Services",
-      "IoT Applications",
-      "Cloud Resource Provisioning and Allocation",
-      "Pricing of Cloud Resources",
-      "Cloud Performance, and Capacity Management",
-      "Green Cloud Computing",
-      "Mobile Clouds",
-      "Security and Privacy in Clouds",
-      "Cloud Computing Techniques for Big Data",
-      "Storage Architectures for Clouds and Big Data Processing",
-      "Multimedia Data Processing",
-      "Performance Modeling, Management and Optimization",
-      "Scheduling and Load Balancing",
-      "Performance Modeling, Analysis and Evaluation",
-      "Optimisation, Security and Dependability",
-      "+ High Performance Computing and Large Scale Applications",
-      "Tools and Environments for Parallel Program Analysis",
-      "Parallel, Distributed and Mobile Databases",
-      "+ Parallel Computing and Algorithms",
-      "+ System Architectures for Parallel and Distributed Computing",
-      "Cluster Computing",
-      "Grid and Cloud Computing",
-      "Operating Systems for Parallel and Distributed Systems",
-      "Distributed Systems Methodology and Networking",
-      "+ Distributed Computing",
-      "Collaborative Computing",
-      "Peer-to-peer Computing",
-      "Mobile Cloud",
-      "Distributed Software Components",
-      "Software Agents and Multi-agent Systems",
-      "+ Quality Assurance in Parallel and Distributed Systems",
-      "Task Scheduling and Load Balancing",
-      "Fault Tolerance in Parallel and Distributed Systems",
-      "Security in Parallel and Distributed Systems",
-      "Performance Management in Parallel and Distributed Systems",
-      "+ Interactivity and Visualisation",
-      "Real-time Visualisation of Massively Parallel Data",
-      "Computational Steering on Parallel and Distributed Systems",
-      "Visualisation on Parallel and Distributed Systems",
-      "parallel algorithms",
-      "multicore architectures",
-      "cluster",
-      "grid",
-      "title page",
-      "author index",
-      "copyright page",
-      "federated learning",
-      "hpc environments",
-      "page iii"
-    ],
-    "scope": "International Symposium on Parallel and Distributed Computing (ISPDC) is an academic research conference in Distributed Computing and Systems Software, covering topics including distributed systems, parallel systems, HPC, parallel computing, computing continuum.",
-    "submission_deadlines": [
-      {
-        "deadline": null,
-        "decision_deadline": null,
-        "camera_ready_deadline": null,
-        "comment": "WikiCFP CFP text",
-        "year": 2027,
-        "edition_id": "wikicfp-203636",
-        "timezone": "UTC",
-        "original_timezone": null,
-        "original_deadlines": {
-          "deadline": "2027-02-26",
-          "decision_deadline": "2027-04-19",
-          "camera_ready_deadline": "2027-04-30"
-        },
-        "deadline_dates": {
-          "deadline": "2027-02-26",
-          "decision_deadline": "2027-04-19",
-          "camera_ready_deadline": "2027-04-30"
-        },
-        "utc_status": {
-          "deadline": "date_only",
-          "decision_deadline": "date_only",
-          "camera_ready_deadline": "date_only"
-        },
-        "link": "https://cyprusconferences.org/ispdc2027/",
-        "date": "Jul 7, 2027 - Jul 9, 2027",
-        "place": "5* St. Raphael Resort and Marina, Limass"
-      }
-    ],
-    "homepage_url": "https://cyprusconferences.org/ispdc2027/"
-  },
-  {
     "id": "CONF-068",
     "name": "ACM SIGSOFT International Symposium on Software Testing and Analysis",
     "acronym": "ISSTA",
@@ -5805,7 +5723,12 @@
       "verification",
       "test generation",
       "programming languages",
-      "software engineering"
+      "software engineering",
+      "ACM SIGSOFT International Symposium on Software Testing and Analysis",
+      "ISSTA",
+      "SEC",
+      "CONF",
+      "CORE-A"
     ],
     "scope": "ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA) is an academic research conference in Software Engineering, covering topics including software testing, software analysis, software validation, software verification, testing.",
     "submission_deadlines": [
@@ -5951,7 +5874,8 @@
       "Program: Thomas Eiter (TU Vienna), Sheila McIlraith (U Toronto)",
       "Local Organization: Giuseppe De Giacomo, Marco Schaerf (U \"La Sapienza\", Rome)",
       "Doctoral Consortium: Esra Erdem (Sabanci University), Frank Wolter (U Liverpool)",
-      "Publicity: Benjamin Johnston, Mary-Anne Williams (UT Sydney)"
+      "Publicity: Benjamin Johnston, Mary-Anne Williams (UT Sydney)",
+      "KR"
     ],
     "scope": "International Conference on Principles of Knowledge Representation and Reasoning (KR) is an academic research conference in Artificial Intelligence, Theory of Computation, covering topics including knowledge representation, ontology formalisms, qualitative reasoning, Argumentation, Belief change.",
     "submission_deadlines": [
@@ -6204,6 +6128,80 @@
     "homepage_url": "https://mdm2027.github.io/index.html"
   },
   {
+    "id": "CONF-728",
+    "name": "International Middleware Conference",
+    "acronym": "Middleware",
+    "issn": null,
+    "eissn": null,
+    "publisher": null,
+    "core_rank": "A",
+    "subject_area": [
+      "Distributed Computing and Systems Software"
+    ],
+    "scope_keywords": [
+      "Cloud Computing and Resource Management",
+      "Distributed systems and fault tolerance",
+      "Advanced Database Systems and Queries",
+      "Parallel Computing and Optimization Techniques",
+      "Software System Performance and Reliability",
+      "Distributed and Parallel Computing Systems",
+      "Security and Verification in Computing",
+      "Blockchain Technology Applications and Security"
+    ],
+    "scope": "International Middleware Conference is an academic research conference in Distributed Computing and Systems Software, covering topics including Cloud Computing and Resource Management, Distributed systems and fault tolerance, Advanced Database Systems and Queries, Parallel Computing and Optimization Techniques, Software System Performance and Reliability.",
+    "submission_deadlines": [
+      {
+        "abstract_deadline": "2026-11-28T11:59:00Z",
+        "deadline": "2026-12-05T11:59:00Z",
+        "rebuttal_deadline": "2027-03-08T11:59:59Z",
+        "comment": "Winter cycle",
+        "year": 2027,
+        "edition_id": "middleware27",
+        "timezone": "UTC",
+        "original_timezone": "AoE",
+        "original_deadlines": {
+          "deadline": "2026-12-04 23:59:00",
+          "abstract_deadline": "2026-11-27 23:59:00",
+          "rebuttal_deadline": "2027-03-07 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "abstract_deadline": "converted",
+          "rebuttal_deadline": "converted"
+        },
+        "link": "https://middleware-conf.github.io/2027/",
+        "date": "December 13-17, 2027",
+        "place": "Kyoto, Japan"
+      },
+      {
+        "abstract_deadline": "2027-05-29T11:59:59Z",
+        "deadline": "2027-06-05T11:59:59Z",
+        "rebuttal_deadline": "2027-08-23T11:59:59Z",
+        "comment": "Summer cycle",
+        "year": 2027,
+        "edition_id": "middleware27",
+        "timezone": "UTC",
+        "original_timezone": "AoE",
+        "original_deadlines": {
+          "deadline": "2027-06-04 23:59:59",
+          "abstract_deadline": "2027-05-28 23:59:59",
+          "rebuttal_deadline": "2027-08-22 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "abstract_deadline": "converted",
+          "rebuttal_deadline": "converted"
+        },
+        "link": "https://middleware-conf.github.io/2027/",
+        "date": "December 13-17, 2027",
+        "place": "Kyoto, Japan"
+      }
+    ],
+    "homepage_url": "https://middleware-conf.github.io/2027/"
+  },
+  {
     "id": "CONF-071",
     "name": "ACM International Conference on Mobile Human-Computer Interaction",
     "acronym": "MobileHCI",
@@ -6285,6 +6283,59 @@
     "homepage_url": "https://mobilehci.acm.org/2027/"
   },
   {
+    "id": "CONF-741",
+    "name": "ACM International Conference on Mobile Systems, Applications, and Services",
+    "acronym": "MobiSys",
+    "issn": null,
+    "eissn": null,
+    "publisher": null,
+    "core_rank": "A",
+    "subject_area": [
+      "Distributed Computing and Systems Software"
+    ],
+    "scope_keywords": [
+      "Context-Aware Activity Recognition Systems",
+      "IoT and Edge/Fog Computing",
+      "Indoor and Outdoor Localization Technologies",
+      "Interactive and Immersive Displays",
+      "Mobile Crowdsensing and Crowdsourcing",
+      "Human Mobility and Location-Based Analysis",
+      "Mobile and Web Applications",
+      "Privacy-Preserving Technologies in Data"
+    ],
+    "scope": "ACM International Conference on Mobile Systems, Applications, and Services (MobiSys) is an academic research conference in Distributed Computing and Systems Software, covering topics including Context-Aware Activity Recognition Systems, IoT and Edge/Fog Computing, Indoor and Outdoor Localization Technologies, Interactive and Immersive Displays, Mobile Crowdsensing and Crowdsourcing.",
+    "submission_deadlines": [
+      {
+        "abstract_deadline": "2026-11-28T11:59:59Z",
+        "deadline": "2026-12-05T11:59:59Z",
+        "rebuttal_deadline": "2027-02-13T11:59:59Z",
+        "decision_deadline": "2027-03-07T11:59:59Z",
+        "comment": "Acceptance is conditional on shepherding. March 6 is date-only; clock and time zone are repository defaults.",
+        "year": 2027,
+        "edition_id": "mobisys27",
+        "timezone": "UTC",
+        "original_timezone": "AoE",
+        "original_deadlines": {
+          "deadline": "2026-12-04 23:59:59",
+          "abstract_deadline": "2026-11-27 23:59:59",
+          "decision_deadline": "2027-03-06 23:59:59",
+          "rebuttal_deadline": "2027-02-12 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "abstract_deadline": "converted",
+          "decision_deadline": "converted",
+          "rebuttal_deadline": "converted"
+        },
+        "link": "https://www.sigmobile.org/mobisys/2027/",
+        "date": "June 21-25, 2027",
+        "place": "Ho Chi Minh City, Vietnam"
+      }
+    ],
+    "homepage_url": "https://www.sigmobile.org/mobisys/2027/"
+  },
+  {
     "id": "CONF-742",
     "name": "International Conference on Model Driven Engineering Languages and Systems",
     "acronym": "MoDELS",
@@ -6363,6 +6414,104 @@
       }
     ],
     "homepage_url": "https://conf.researchr.org/home/models-2027"
+  },
+  {
+    "id": "CONF-755",
+    "name": "The Annual Conference of the North American Chapter of the Association for Computational Linguistics",
+    "acronym": "NAACL",
+    "issn": null,
+    "eissn": null,
+    "publisher": null,
+    "core_rank": "A",
+    "subject_area": [
+      "Artificial Intelligence"
+    ],
+    "scope_keywords": [
+      "NAACL",
+      "NLP",
+      "Topic Modeling",
+      "Natural Language Processing Techniques",
+      "Speech and dialogue systems",
+      "Multimodal Machine Learning Applications",
+      "Sentiment Analysis and Opinion Mining",
+      "Speech Recognition and Synthesis",
+      "Domain Adaptation and Few-Shot Learning",
+      "Information Retrieval and Search Behavior"
+    ],
+    "scope": "The Annual Conference of the North American Chapter of the Association for Computational Linguistics (NAACL) is an academic research conference in Artificial Intelligence, covering topics including NLP, Topic Modeling, Natural Language Processing Techniques, Speech and dialogue systems, Multimodal Machine Learning Applications.",
+    "submission_deadlines": [
+      {
+        "deadline": "2026-12-24T11:59:59Z",
+        "decision_deadline": "2027-02-11T11:59:59Z",
+        "comment": "NAACL commitment after ARR meta-reviews; reviewed papers only",
+        "year": 2027,
+        "edition_id": "naacl27",
+        "timezone": "UTC",
+        "original_timezone": "UTC-12",
+        "original_deadlines": {
+          "deadline": "2026-12-23 23:59:59",
+          "decision_deadline": "2027-02-10 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "decision_deadline": "converted"
+        },
+        "link": "https://2027.naacl.org/",
+        "date": "June 1-5, 2027",
+        "place": "San Francisco, California, USA"
+      }
+    ],
+    "homepage_url": "https://2027.naacl.org/"
+  },
+  {
+    "id": "CONF-760",
+    "name": "IFIP International Conference on Networking",
+    "acronym": "Networking",
+    "issn": null,
+    "eissn": null,
+    "publisher": null,
+    "core_rank": "B",
+    "subject_area": [
+      "Distributed Computing and Systems Software"
+    ],
+    "scope_keywords": [
+      "Parallel Computing and Optimization Techniques",
+      "Distributed and Parallel Computing Systems",
+      "Computer Graphics and Visualization Techniques",
+      "Cloud Computing and Resource Management",
+      "Distributed systems and fault tolerance",
+      "Scientific Computing and Data Management",
+      "Matrix Theory and Algorithms",
+      "Embedded Systems Design Techniques"
+    ],
+    "scope": "IFIP International Conference on Networking is an academic research conference in Distributed Computing and Systems Software, covering topics including Parallel Computing and Optimization Techniques, Distributed and Parallel Computing Systems, Computer Graphics and Visualization Techniques, Cloud Computing and Resource Management, Distributed systems and fault tolerance.",
+    "submission_deadlines": [
+      {
+        "abstract_deadline": "2027-01-16T11:59:59Z",
+        "deadline": "2027-01-23T11:59:59Z",
+        "decision_deadline": "2027-04-10T11:59:59Z",
+        "year": 2027,
+        "edition_id": "networking27",
+        "timezone": "UTC",
+        "original_timezone": "AoE",
+        "original_deadlines": {
+          "deadline": "2027-01-22 23:59:59",
+          "abstract_deadline": "2027-01-15 23:59:59",
+          "decision_deadline": "2027-04-09 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "abstract_deadline": "converted",
+          "decision_deadline": "converted"
+        },
+        "link": "https://networking.ifip.org/2027/",
+        "date": "June 13-16, 2027",
+        "place": "Dublin, Ireland"
+      }
+    ],
+    "homepage_url": "https://networking.ifip.org/2027/"
   },
   {
     "id": "CONF-075",
@@ -6467,7 +6616,7 @@
           "rebuttal_deadline": "converted"
         },
         "link": "https://2027.splashcon.org/track/splashoopsla2027",
-        "date": "October 10-15, 2027",
+        "date": "October 13-15, 2027",
         "place": "Prague, Czechia"
       }
     ],
@@ -6537,7 +6686,9 @@
       "foundations",
       "The topics of relevance for the conference papers include but not limited",
       "knowledge discovery",
-      "data base"
+      "data base",
+      "PAKDD",
+      "DM"
     ],
     "scope": "Pacific-Asia Conference on Knowledge Discovery and Data Mining (PAKDD) is an academic research conference in Data Management and Data Science, covering topics including data mining, machine learning, data science, data engineering, big data.",
     "submission_deadlines": [
@@ -6683,7 +6834,12 @@
       "Policy, law, and human rights relating to privacy",
       "Privacy and anonymity in peer-to-peer architectures",
       "Privacy in Ubiquitous Computing Environments",
-      "Privacy vulnerabilities and their impact on phishing and identity theft"
+      "Privacy vulnerabilities and their impact on phishing and identity theft",
+      "Privacy Enhancing Technologies Symposium",
+      "PETS",
+      "PRIV",
+      "CONF",
+      "CORE-A"
     ],
     "scope": "Privacy Enhancing Technologies Symposium (PETS) is an academic research conference in Cybersecurity and Privacy, covering topics including privacy, security, blockchain, cloud, Access control and identity management with privacy.",
     "submission_deadlines": [
@@ -6783,7 +6939,7 @@
           "rebuttal_deadline": "converted"
         },
         "link": "https://2027.sigmod.org/",
-        "date": "June 13-19, 2027",
+        "date": "June 13-18, 2027",
         "place": "Huntington Beach, California, USA"
       }
     ],
@@ -6953,7 +7109,14 @@
       "o Theoretical foundations for access control models",
       "o Usability in access control systems",
       "o Usage control",
-      "o Trust models"
+      "o Trust models",
+      "ACM Symposium on Access Control Models and Technologies",
+      "SACMAT",
+      "CRYPTO",
+      "SEC",
+      "CONF",
+      "PRIV",
+      "CORE-C"
     ],
     "scope": "ACM Symposium on Access Control Models and Technologies (SACMAT) is an academic research conference in Cybersecurity and Privacy, covering topics including access control, authentication, security, privacy, authorization.",
     "submission_deadlines": [
@@ -6980,6 +7143,88 @@
       }
     ],
     "homepage_url": "https://www.sacmat.org/2027/"
+  },
+  {
+    "id": "CONF-845",
+    "name": "International Conference on Theory and Applications of Satisfiability Testing",
+    "acronym": "SAT",
+    "issn": null,
+    "eissn": null,
+    "publisher": null,
+    "core_rank": "A",
+    "subject_area": [
+      "Artificial Intelligence",
+      "Theory of Computation"
+    ],
+    "scope_keywords": [
+      "formal method",
+      "logic",
+      "satisfiability",
+      "constraint programming",
+      "Theoretical advances (including algorithms, proof complexity, parameterized complexity, and other complexity issues)",
+      "Practical search algorithms",
+      "Knowledge compilation",
+      "Implementation-level details of SAT and SMT solving tools and SAT/SMT-based systems",
+      "Problem encodings and reformulations",
+      "Applications (including novel application domains and improvements to existing applications)",
+      "Case studies and reports on insightful findings based on rigorous experimentation",
+      "Out of Scope",
+      "computer science",
+      "artificial intelligence",
+      "Theoretical advances (including algorithms, proof complexity,",
+      "parameterized complexity, and other complexity issues)",
+      "Implementation-level details of SAT solving tools and SAT-based systems",
+      "Applications (including both novel applications domains and",
+      "improvements to existing approaches)",
+      "Case studies and reports on insightful findings based on rigorous",
+      "experimentation",
+      "======================================",
+      "Theoretical advances (including algorithms, proof complexity, parameterized complexity, and other complexity issues);",
+      "Practical search algorithms;",
+      "Knowledge compilation;",
+      "Implementation-level details of SAT solving tools and SAT-based systems;",
+      "Problem encodings and reformulations;",
+      "Applications (including both novel applications domains and improvements to existing approaches);",
+      "satisfiability testing",
+      "Paper Categories",
+      "SAT",
+      "solver",
+      "formal methods",
+      "Theoretical advances (including exact algorithms, proof complexity, and other complexity issues);",
+      "constraint solving",
+      "Theoretical advances (including exact algorithms, proof complexity, and other complexity issues)",
+      "Applications (including both novel applications domains and improvements to existing approaches)"
+    ],
+    "scope": "International Conference on Theory and Applications of Satisfiability Testing (SAT) is an academic research conference in Artificial Intelligence, Theory of Computation, covering topics including formal method, logic, satisfiability, constraint programming, Theoretical advances (including algorithms, proof complexity, parameterized complexity, and other complexity issues).",
+    "submission_deadlines": [
+      {
+        "abstract_deadline": "2027-02-16T11:59:59Z",
+        "deadline": "2027-02-23T11:59:59Z",
+        "rebuttal_deadline": "2027-04-14T11:59:59Z",
+        "decision_deadline": "2027-04-21T11:59:59Z",
+        "year": 2027,
+        "edition_id": "sat27",
+        "timezone": "UTC",
+        "original_timezone": "AoE",
+        "original_deadlines": {
+          "deadline": "2027-02-22 23:59:59",
+          "abstract_deadline": "2027-02-15 23:59:59",
+          "decision_deadline": "2027-04-20 23:59:59",
+          "rebuttal_deadline": "2027-04-13 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "abstract_deadline": "converted",
+          "decision_deadline": "converted",
+          "rebuttal_deadline": "converted"
+        },
+        "link": "https://satisfiability.org/SAT27/",
+        "date": "July 5-9, 2027",
+        "place": "Barcelona, Spain"
+      }
+    ],
+    "homepage_url": "https://satisfiability.org/SAT27/"
   },
   {
     "id": "CONF-093",
@@ -7113,7 +7358,12 @@
       "research directions in the field. SecureComm also serves as a venue",
       "for learning about state-of-the-art in security and privacy research,",
       "Selected papers will be published at a special issue of IJIS",
-      "INSTRUCTIONS FOR AUTHORS"
+      "INSTRUCTIONS FOR AUTHORS",
+      "EAI International Conference on Security and Privacy in Communication Networks​",
+      "SECURECOMM",
+      "SEC",
+      "CONF",
+      "CORE-C"
     ],
     "scope": "International Conference on Security and Privacy in Communication Networks (SecureComm) is an academic research conference in Cybersecurity and Privacy, covering topics including secure communications, web and systems security, malware analysis, secure routing, TOPIC.",
     "submission_deadlines": [
@@ -7205,6 +7455,52 @@
     "homepage_url": "https://conferences.sigcomm.org/sigcomm/2027/"
   },
   {
+    "id": "CONF-874",
+    "name": "ACM SIGGRAPH Annual Conference",
+    "acronym": "ACM SIGGRAPH",
+    "issn": null,
+    "eissn": null,
+    "publisher": null,
+    "core_rank": "A*",
+    "subject_area": [
+      "Graphics, Augmented Reality and Games",
+      "Computer Vision and Multimedia Computation",
+      "Human-Centred Computing"
+    ],
+    "scope_keywords": [
+      "SIGGRAPH",
+      "CG"
+    ],
+    "scope": "ACM SIGGRAPH Annual Conference is an academic research conference in Graphics, Augmented Reality and Games, Computer Vision and Multimedia Computation, Human-Centred Computing, covering topics including SIGGRAPH, CG.",
+    "submission_deadlines": [
+      {
+        "abstract_deadline": "2027-01-21T22:00:00Z",
+        "deadline": "2027-01-28T22:00:00Z",
+        "rebuttal_deadline": "2027-03-15T22:00:00Z",
+        "comment": "Submissions form & conflicts / paper deadline (upload deadline Jan 29)",
+        "year": 2027,
+        "edition_id": "siggraph27",
+        "timezone": "UTC",
+        "original_timezone": "UTC+0",
+        "original_deadlines": {
+          "deadline": "2027-01-28 22:00:00",
+          "abstract_deadline": "2027-01-21 22:00:00",
+          "rebuttal_deadline": "2027-03-15 22:00:00"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "abstract_deadline": "converted",
+          "rebuttal_deadline": "converted"
+        },
+        "link": "https://s2027.siggraph.org/",
+        "date": "August 8 - 12, 2027",
+        "place": "Anaheim, California"
+      }
+    ],
+    "homepage_url": "https://s2027.siggraph.org/"
+  },
+  {
     "id": "CONF-096",
     "name": "International Conference on Research on Development in Information Retrieval",
     "acronym": "SIGIR",
@@ -7226,7 +7522,9 @@
       "Algorithms and Data Compression",
       "Web Data Mining and Analysis",
       "Advanced Bandit Algorithms Research",
-      "Advanced Text Analysis Techniques"
+      "Advanced Text Analysis Techniques",
+      "SIGIR",
+      "DM"
     ],
     "scope": "International Conference on Research on Development in Information Retrieval (SIGIR) is an academic research conference in Data Management and Data Science, covering topics including information retrieval, information retreaval, IR, Information Retrieval and Search Behavior, Recommender Systems and Techniques.",
     "submission_deadlines": [
@@ -7448,6 +7746,57 @@
     "homepage_url": "https://spaa.acm.org/"
   },
   {
+    "id": "CONF-901",
+    "name": "Symposium on Solid and Physical Modeling",
+    "acronym": "SPM",
+    "issn": null,
+    "eissn": null,
+    "publisher": null,
+    "core_rank": "C",
+    "subject_area": [
+      "Graphics, Augmented Reality and Games",
+      "Computer Vision and Multimedia Computation"
+    ],
+    "scope_keywords": [
+      "3D Shape Modeling and Analysis",
+      "Computational Geometry and Mesh Generation",
+      "Computer Graphics and Visualization Techniques",
+      "Advanced Numerical Analysis Techniques",
+      "Polynomial and algebraic computation",
+      "Topological and Geometric Data Analysis",
+      "Manufacturing Process and Optimization",
+      "Advanced Numerical Methods in Computational Mathematics"
+    ],
+    "scope": "Symposium on Solid and Physical Modeling (SPM) is an academic research conference in Graphics, Augmented Reality and Games, Computer Vision and Multimedia Computation, covering topics including 3D Shape Modeling and Analysis, Computational Geometry and Mesh Generation, Computer Graphics and Visualization Techniques, Advanced Numerical Analysis Techniques, Polynomial and algebraic computation.",
+    "submission_deadlines": [
+      {
+        "abstract_deadline": "2027-02-01T11:59:59Z",
+        "deadline": "2027-02-08T11:59:59Z",
+        "decision_deadline": "2027-05-11T11:59:59Z",
+        "comment": "First review notification: Mar 26, 2027; revised paper due: Apr 23, 2027",
+        "year": 2027,
+        "edition_id": "spm27",
+        "timezone": "UTC",
+        "original_timezone": "AoE",
+        "original_deadlines": {
+          "deadline": "2027-02-07 23:59:59",
+          "abstract_deadline": "2027-01-31 23:59:59",
+          "decision_deadline": "2027-05-10 23:59:59"
+        },
+        "deadline_dates": {},
+        "utc_status": {
+          "deadline": "converted",
+          "abstract_deadline": "converted",
+          "decision_deadline": "converted"
+        },
+        "link": "https://spmconf2027.github.io/",
+        "date": "June 21-25, 2027",
+        "place": "Singapore"
+      }
+    ],
+    "homepage_url": "https://spmconf2027.github.io/"
+  },
+  {
     "id": "CONF-937",
     "name": "ACM Symposium on User Interface Software and Technology",
     "acronym": "UIST",
@@ -7531,7 +7880,14 @@
       "Information and Cyber Security",
       "Software Testing and Debugging Techniques",
       "Digital and Cyber Forensics",
-      "Privacy, Security, and Data Protection"
+      "Privacy, Security, and Data Protection",
+      "USENIX Security Symposium",
+      "USENIXSECURITY",
+      "SEC",
+      "PRIV",
+      "CONF",
+      "ASTAR",
+      "TOP4"
     ],
     "scope": "USENIX Security Symposium is an academic research conference in Cybersecurity and Privacy, covering topics including Advanced Malware Detection Techniques, Security and Verification in Computing, Network Security and Intrusion Detection, Internet Traffic Analysis and Secure E-voting, User Authentication and Security Systems.",
     "submission_deadlines": [

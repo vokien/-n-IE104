@@ -79,7 +79,9 @@
           "Adversarial Robustness in Machine Learning",
           "Generative Adversarial Networks and Image Synthesis",
           "Reinforcement Learning in Robotics",
-          "Advanced Image and Video Retrieval Techniques"
+          "Advanced Image and Video Retrieval Techniques",
+          "AAAI",
+          "['DM', 'KR', 'ML', 'RO', 'NLP', 'SP', 'CV', 'CG', 'HCI', 'AP']"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -189,7 +191,10 @@
           "Software",
           "Control and Systems Engineering"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "AAMAS",
+          "['KR', 'ML', 'RO', 'AP']"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://warwick.ac.uk/fac/sci/dcs/aamas2027/"
@@ -401,7 +406,9 @@
           "Video Analysis and Event Recognition",
           "Vision and Language",
           "image processing",
-          "Motion and Tracking / Stereo and Structure from Motion / Shape-from-X /"
+          "Motion and Tracking / Stereo and Structure from Motion / Shape-from-X /",
+          "ACCV",
+          "CV"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -715,7 +722,13 @@
           "Software protection and viruses",
           "Secure operating systems",
           "Computer forensics",
-          "Mobile agent security"
+          "Mobile agent security",
+          "Australasian Conference on Information Security and Privacy",
+          "ACISP",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "OTHERS"
         ],
         "scope": "Australasia Conference on Information Security and Privacy (ACISP) is an academic research conference in Cybersecurity and Privacy, covering topics including Blockchain technology, Cryptology, Database security, Digital forensics, Hardware, Side Channels, and Cyber-physical Systems Security.",
         "submission_deadlines": [],
@@ -823,7 +836,10 @@
           "Linguistics and Language",
           "Language and Linguistics"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "ACL",
+          "NLP"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://2027.aclweb.org/"
@@ -859,7 +875,14 @@
         "subject_area": [
           "Cybersecurity and Privacy"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "ACM Conference on Security and Privacy in Wireless and Mobile Networks",
+          "WISEC",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-B"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://wisec26.events.cispa.de/"
@@ -1001,7 +1024,9 @@
           "Learning problems",
           "Analysis of learning systems",
           "The conference calls for papers that report high quality original",
-          "research results on machine learning and related fields. The topics"
+          "research results on machine learning and related fields. The topics",
+          "ACML",
+          "ML"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -1152,7 +1177,13 @@
           "Security in distributed systems",
           "Security in pervasive/ubiquitous computing",
           "Usability and security",
-          "Security and privacy in distributed systems"
+          "Security and privacy in distributed systems",
+          "International Conference on Applied Cryptography and Network Security",
+          "ACNS",
+          "CRYPTO",
+          "SEC",
+          "CONF",
+          "CORE-B"
         ],
         "scope": "Applied Cryptography and Network Security (ACNS) is an academic research conference in Cybersecurity and Privacy, covering topics including security, privacy, cryptography, networks, secuirty.",
         "submission_deadlines": [],
@@ -1243,7 +1274,12 @@
           "privacy",
           "cyber-physical systems",
           "computer",
-          "identity management"
+          "identity management",
+          "Annual Computer Security Applications Conference",
+          "ACSAC",
+          "SEC",
+          "CONF",
+          "CORE-A"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -1758,7 +1794,14 @@
           "Hardware to aid financial technologies",
           "finance",
           "security",
-          "Cryptoassests"
+          "Cryptoassests",
+          "ACM Conference on Advances in Financial Technologies",
+          "AFT",
+          "SEC",
+          "PRIV",
+          "CRYPTO",
+          "CONF",
+          "CORE-B"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -2602,7 +2645,9 @@
           "Formatting and Supplementary Material",
           "AI",
           "data mining",
-          "Bayesian models and estimation (graphical models, causality, Gaussian processes, approximate inference, ...)"
+          "Bayesian models and estimation (graphical models, causality, Gaussian processes, approximate inference, ...)",
+          "AISTATS",
+          "ML"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -2839,7 +2884,9 @@
           "17. Reinforcement learning",
           "18. Real-world applications of algorithmic learning theory",
           "19. Novel approaches to learning theory (not any of the above)",
-          "inductive inference"
+          "inductive inference",
+          "ALT",
+          "ML"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -4103,7 +4150,13 @@
           "Trust Models and Trust Management",
           "VOIP, Wireless Security",
           "trust",
-          "privacy"
+          "privacy",
+          "International Conference on Availability, Reliability and Security",
+          "ARES",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-B"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -4409,7 +4462,12 @@
           "Domain modelling and meta-modelling",
           "Tutoring, help, and documentation systems",
           "Modelling language semantics",
-          "Ontologies and methodologies"
+          "Ontologies and methodologies",
+          "IEEE/ACM Automated Software Engineering",
+          "ASE",
+          "SEC",
+          "CONF",
+          "ASTAR"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -4447,7 +4505,13 @@
           "Cybersecurity and Privacy"
         ],
         "scope_keywords": [
-          "security"
+          "security",
+          "ACM Asia Conference on Computer and Communications Security",
+          "ASIACCS",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-A"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -4486,7 +4550,12 @@
         ],
         "scope_keywords": [
           "security",
-          "cryptology"
+          "cryptology",
+          "International Conference on the Theory and Application of Cryptology and Information Security",
+          "ASIACRYPT",
+          "CRYPTO",
+          "CONF",
+          "CORE-A"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -4896,7 +4965,13 @@
           "Track 7: Trust Models Management and Standards",
           "Track 8: Trustworthy authentication in Pervasive Computing",
           "Track 9: Privacy and trust management in distributed systems",
-          "Workshops"
+          "Workshops",
+          "ACM SIGOPS Annual Technical Conference",
+          "ATC",
+          "SEC",
+          "CONF",
+          "PRIV",
+          "CORE-A"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -5858,7 +5933,9 @@
           "Segmentation and features",
           "Biomedical applications",
           "Vision for visualization and graphics",
-          "Also, proposals for a workshop to be held on the 2nd September are invited"
+          "Also, proposals for a workshop to be held on the 2nd September are invited",
+          "BMVC",
+          "ML"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -6096,7 +6173,12 @@
           "Information-processing and computational models of creativity",
           "Creative systems, tools and applications",
           "Social and cultural studies of creativity",
-          "Transdisciplinary metaphors, methods, models"
+          "Transdisciplinary metaphors, methods, models",
+          "IMA International Conference on Cryptography and Coding",
+          "CC",
+          "CRYPTO",
+          "CONF",
+          "CORE-C"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -6677,7 +6759,13 @@
           "Public-key Cryptography",
           "Secure Hardware",
           "Security Modeling and Architectures",
-          "===================="
+          "====================",
+          "International Conference on Cryptology and Network Security",
+          "CANS",
+          "SEC",
+          "CRYPTO",
+          "CONF",
+          "CORE-B"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -7591,7 +7679,14 @@
           "communications",
           "communication security",
           "network security",
-          "networking"
+          "networking",
+          "ACM Conference on Computer and Communications Security",
+          "CCS",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "ASTAR",
+          "TOP4"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -7906,7 +8001,13 @@
           "social science",
           "cooperative and human aspects",
           "human aspects",
-          "cooperative aspects"
+          "cooperative aspects",
+          "International Conference on Cooperative and Human Aspects of Software Engineering - Full Papers",
+          "CHASE",
+          "CO",
+          "RPT",
+          "SPT",
+          "NIER"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -7947,7 +8048,13 @@
           "embedded systems",
           "security",
           "cryptography",
-          "hardware"
+          "hardware",
+          "IACR Transactions on Cryptographic Hardware and Embedded Systems",
+          "CHES",
+          "CRYPTO",
+          "CONF",
+          "JRN",
+          "CORE-A"
         ],
         "scope": "International Conference on Cryptographic Hardware and Embedded Systems (CHES) is an academic research conference in Cybersecurity and Privacy, covering topics including embedded systems, security, cryptography, hardware.",
         "submission_deadlines": [],
@@ -8912,7 +9019,9 @@
           "Web and Social Knowledge Management",
           "Industry Research Track",
           "Industrial Practice and Experience",
-          "Technology for Developing Regions"
+          "Technology for Developing Regions",
+          "CIKM",
+          "['DM', 'KR']"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -10929,7 +11038,8 @@
           "Applications",
           "Corpus development and language resources",
           "Evaluation methods and user studies",
-          "linguistics"
+          "linguistics",
+          "COLING"
         ],
         "scope": "International Conference on Computational Linguistics (COLING) is an academic research conference in Theoretical Computer Science, Computational Theory and Mathematics, Computer Science Applications, covering topics including NLP, artificial intelligence, computational linguistics, Benchmarking and Evaluation, Computational Cognitive Modeling and Psycholinguistics.",
         "submission_deadlines": [],
@@ -11038,7 +11148,9 @@
           "statistical learning theory",
           "computer science",
           "artificial intelligence",
-          "computation theory"
+          "computation theory",
+          "COLT",
+          "ML"
         ],
         "scope": "Annual Conference on Learning Theory (COLT) is an academic research conference in Machine Learning, Artificial Intelligence, covering topics including Design and analysis of learning algorithms, Statistical and computational complexity of learning, Optimization methods for learning, including online and stochastic optimization, Theory of artificial neural networks, including deep learning, Theoretical explanation of empirical phenomena in learning.",
         "submission_deadlines": [],
@@ -11635,7 +11747,9 @@
           "NLP",
           "artificial intelligence",
           "computational linguistics",
-          "artificial intelligene"
+          "artificial intelligene",
+          "CoNLL",
+          "CONLL"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -11857,7 +11971,10 @@
           "robotics",
           "robot learning",
           "machine learning",
-          "reinforcement learning"
+          "reinforcement learning",
+          "CoRL",
+          "CORL",
+          "RO"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -12213,7 +12330,13 @@
           "Security and dependability of operating systems and network components",
           "Security and privacy of embedded systems",
           "Traceability and forensics",
-          "Viruses, worms and malicious codes"
+          "Viruses, worms and malicious codes",
+          "International Conference on Risks and Security of Internet and Systems",
+          "CRISIS",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-C"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -12336,7 +12459,11 @@
           "Military Technology and Strategies",
           "Cryptography and Residue Arithmetic",
           "Advanced Steganography and Watermarking Techniques",
-          "Complexity and Algorithms in Graphs"
+          "Complexity and Algorithms in Graphs",
+          "International Cryptology Conference",
+          "CRYPTO",
+          "CONF",
+          "ASTAR"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -12579,7 +12706,11 @@
           "Cooperation between industry and academia (CIA)",
           "Continuous education to cope with technological change (CED)",
           "Vision for software engineering education in the future (VIS)",
-          "Other topics consistent with software engineering edu-cation (OTH)"
+          "Other topics consistent with software engineering edu-cation (OTH)",
+          "Conference on Software Engineering Education and Training",
+          "CSEET",
+          "CO",
+          "EDT"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -12646,7 +12777,13 @@
           "Distributed systems security Electronic voting",
           "Hardware-based security",
           "Language-based security Network security",
-          "computer"
+          "computer",
+          "IEEE Computer Security Foundations Symposium",
+          "CSF",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-A"
         ],
         "scope": "IEEE Computer Security Foundations Symposium (CSFW) is an academic research conference in Engineering (all), covering topics including security, privacy, Twitter, security economics, Special Sessions (NEW).",
         "submission_deadlines": [],
@@ -12943,7 +13080,13 @@
         "subject_area": [
           "Cybersecurity and Privacy"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "RSA Conference Cryptographers’ Track",
+          "CTRSA",
+          "CRYPTO",
+          "CONF",
+          "CORE-B"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://www.esat.kuleuven.be/cosic/events/ct-rsa-2027/"
@@ -13081,7 +13224,9 @@
           "Vision for Internet",
           "Applications of Computer Vision",
           "Object Recognition",
-          "Object Detection and Categorization"
+          "Object Detection and Categorization",
+          "CVPR",
+          "CV"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -14132,7 +14277,14 @@
         "scope_keywords": [
           "security",
           "Critical Infrastructure Protection, Cyber Terrorism, Information",
-          "Warfare, Database Forensics, Electronic Commerce Security, and Security"
+          "Warfare, Database Forensics, Electronic Commerce Security, and Security",
+          "IFIP WG 11.3 Conference on Data and Applications Security and Privacy",
+          "DBSEC",
+          "CRYPTO",
+          "SEC",
+          "CONF",
+          "PRIV",
+          "CORE-B"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -14883,7 +15035,13 @@
         "subject_area": [
           "Cybersecurity and Privacy"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "The Conference on Detection of Intrusions and Malware & Vulnerability Assessment",
+          "DIMVA",
+          "SEC",
+          "CONF",
+          "CORE-B"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://www.dimva.org/dimva2026/"
@@ -15751,7 +15909,12 @@
           "network",
           "distributed",
           "Student Forum: For PhD students only -- mid-length presentations about works-in-progress (3 printed pages)",
-          "Poster Papers: Present and discuss emerging research results in a highly interactive, individually based manner (4 printed pages)"
+          "Poster Papers: Present and discuss emerging research results in a highly interactive, individually based manner (4 printed pages)",
+          "The International Conference on Dependable Systems and Networks",
+          "DSN",
+          "SEC",
+          "CONF",
+          "CORE-A"
         ],
         "scope": "International Conference on Dependable Systems and Networks (DSN) is an academic research conference in Distributed Computing and Systems Software, Computer Systems Engineering, covering topics including conferences, dependability, systems, networks, workshops.",
         "submission_deadlines": [],
@@ -15875,7 +16038,10 @@
         "subject_area": [
           "Artificial Intelligence"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "EACL",
+          "NLP"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://2027.eacl.org/"
@@ -16425,7 +16591,9 @@
           "machine learning",
           "multi-agent systems",
           "computational intelligence",
-          "######################################################################"
+          "######################################################################",
+          "ECAI",
+          "ML"
         ],
         "scope": "European Conference on Artificial Intelligence (ECAI) is an academic research conference in Artificial Intelligence, Computer Vision and Multimedia Computation, Machine Learning, covering topics including artificial intelligence, computer vision, data mining, machine learning, multi-agent systems.",
         "submission_deadlines": [],
@@ -16619,7 +16787,9 @@
           "Image and Video Retrieval",
           "Cognitive & Biologically inspired Vision",
           "Vision Systems Engineering & Performance Evaluation",
-          "Conference Papers"
+          "Conference Papers",
+          "ECCV",
+          "CV"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -16915,7 +17085,9 @@
           "structures)",
           "Blog and online-community search",
           "IR",
-          "artificial intelligence"
+          "artificial intelligence",
+          "ECIR",
+          "DM"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -17055,7 +17227,11 @@
           "Machine Learning",
           "Data Management and Data Science"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "ECML PKDD",
+          "ECMLPKDD",
+          "ML"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://ecmlpkdd.org/2027/"
@@ -18418,7 +18594,8 @@
           "NLP",
           "artificial intelligence",
           "text mining",
-          "machine learning"
+          "machine learning",
+          "EMNLP"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -19002,7 +19179,11 @@
           "Mining data from software repositories",
           "Measurement education and empirical studies with students",
           "short papers",
-          "poster sessions"
+          "poster sessions",
+          "International Symposium on Empirical Software Engineering and Measurement - Technical Papers Track",
+          "ESEM",
+          "CO",
+          "RPT"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -19159,7 +19340,13 @@
           "Authentication and Delegation",
           "Security for Mobile Code",
           "Security in Location Services",
-          "Security in Social Networks"
+          "Security in Social Networks",
+          "European Symposium on Research in Computer Security",
+          "ESORICS",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-A"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -19854,7 +20041,12 @@
         ],
         "scope_keywords": [
           "cryptography",
-          "security"
+          "security",
+          "European Cryptology Conference",
+          "EUROCRYPT",
+          "CRYPTO",
+          "CONF",
+          "ASTAR"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -20153,7 +20345,13 @@
           "Metrics",
           "Privacy-preserving systems",
           "europe",
-          "Usable security and privacy"
+          "Usable security and privacy",
+          "IEEE European Symposium on Security and Privacy",
+          "EUROSP",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-A"
         ],
         "scope": "IEEE European Symposium on Security and Privacy (EuroS&P) is an academic research conference in Cybersecurity and Privacy, covering topics including security, privacy, cybersecurity, software engineering, computer security.",
         "submission_deadlines": [],
@@ -20621,7 +20819,10 @@
           "Systems that resort to artificial intelligence to perform the analysis of image, music, sound, sculpture, or some other types of artistic object;",
           "computer science",
           "evolutionary computation",
-          "machine learning"
+          "machine learning",
+          "evoMUSART",
+          "EVOMUSART",
+          "CG"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -21003,7 +21204,13 @@
           "Secure Tokens and Hardware",
           "Security and Risk Perceptions and Judgments",
           "Smartcards",
-          "Usability"
+          "Usability",
+          "Financial Cryptography and Data Security",
+          "FC",
+          "SEC",
+          "CRYPTO",
+          "CONF",
+          "CORE-A"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -21362,7 +21569,9 @@
           "Face recognition, analysis and synthesis",
           "Gesture recognition, analysis and synthesis",
           "Body motion analysis and synthesis, and action recognition",
-          "Psychological and behavioral analysis"
+          "Psychological and behavioral analysis",
+          "FG",
+          "CV"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -22547,7 +22756,17 @@
           "Software traceability",
           "Symbolic execution",
           "Tools and environments",
-          "Policy on the Use of Generative AI Tools"
+          "Policy on the Use of Generative AI Tools",
+          "IACR Transactions on Symmetric Cryptology",
+          "FSE",
+          "CRYPTO",
+          "CONF",
+          "CORE-B",
+          "JRN",
+          "ACM International Conference on the Foundations of Software Engineering",
+          "ESECFSE",
+          "SEC",
+          "ASTAR"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -23088,7 +23307,10 @@
           "Mobile computing",
           "Affective interfaces",
           "Usable privacy and security",
-          "artificial intelligence"
+          "artificial intelligence",
+          "International Workshop on Genetic Improvement",
+          "GI",
+          "WO"
         ],
         "scope": "Graphics Interface (GI) is an academic research conference in Computer Graphics and Computer-Aided Design, covering topics including computer graphics, HCI, graphics, interface, human computer interaction.",
         "submission_deadlines": [],
@@ -25072,7 +25294,9 @@
           "Robot intermediaries",
           "Risks such as privacy or safety",
           "Ethical issues of HR",
-          "Organizational/society impact"
+          "Organizational/society impact",
+          "HRI",
+          "RO"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -26411,7 +26635,9 @@
           "robot planning",
           "search for planning and scheduling",
           "Author and Reviewer Guidelines",
-          "arificial intelligence"
+          "arificial intelligence",
+          "ICAPS",
+          "AP"
         ],
         "scope": "International Conference on Automated Planning and Scheduling (ICAPS) is an academic research conference in Artificial Intelligence, Computer Science Applications, Information Systems and Management, covering topics including schedule optimization, automated planning, supply chain management, industry 4.0, planning.",
         "submission_deadlines": [],
@@ -26534,7 +26760,9 @@
           "Sensor array & multichannel signal",
           "Design /implementation of signal processing",
           "Remote sensing signal processing",
-          "Conference dates and themes"
+          "Conference dates and themes",
+          "ICASSP",
+          "SP"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -26838,7 +27066,9 @@
           "computer science",
           "artificial intelligence",
           "cognitive science",
-          "interactive systems"
+          "interactive systems",
+          "ICCC",
+          "ML"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -27436,7 +27666,10 @@
           "Software",
           "Computer Vision and Pattern Recognition"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "ICCV",
+          "CV"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://iccv.thecvf.com/Conferences/2027"
@@ -27902,7 +28135,9 @@
           "applications of data mining",
           "cyber-physical systems",
           "knowledge-based systems",
-          "big data"
+          "big data",
+          "ICDM",
+          "DM"
         ],
         "scope": "IEEE International Conference on Data Mining (ICDM) is an academic research conference in Engineering (all), covering topics including data mining, deep learning, machine learning, data warehousing, Foundations, algorithms, models, and theory of data mining, including big data mining.",
         "submission_deadlines": [],
@@ -29093,7 +29328,13 @@
           "Web security",
           "Wireless security",
           "Instruction for Authors",
-          "================"
+          "================",
+          "International Conference on Information and Communications Security",
+          "ICICS",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-C"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -29479,7 +29720,9 @@
           "Applications",
           "image/video coding and transmi",
           "image/video storage, retrieval",
-          "Image/video coding and transmission: Still image coding, video coding, stereoscopic and 3-D coding, distributed source coding, image/video transmission"
+          "Image/video coding and transmission: Still image coding, video coding, stereoscopic and 3-D coding, distributed source coding, image/video transmission",
+          "ICIP",
+          "CV"
         ],
         "scope": "The IEEE International Conference on Image Processing (ICIP) is an academic research conference in Software, Computer Vision and Pattern Recognition, Signal Processing, covering topics including image processing, computer graphics, computer vision, video processing, deep learning.",
         "submission_deadlines": [],
@@ -29639,7 +29882,14 @@
           "● Social Network Security",
           "● Software Security",
           "INSTRUCTIONS for AUTHORS",
-          "information security"
+          "information security",
+          "International Conference on Information Security and Cryptology",
+          "INSCRYPT",
+          "SEC",
+          "PRIV",
+          "CRYPTO",
+          "CONF",
+          "OTHERS"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -29817,7 +30067,12 @@
           "system security",
           "operating system security",
           "sensor network security",
-          "database security/privacy"
+          "database security/privacy",
+          "International Conference on Information Systems Security",
+          "ICISS",
+          "SEC",
+          "PRIV",
+          "CONF"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -30078,7 +30333,9 @@
           "deep learning",
           "artificial intelligence",
           "statistics",
-          "data representation"
+          "data representation",
+          "ICLR",
+          "['ML', 'AP', 'RO', 'CV', 'NLP', 'SP']"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -30205,7 +30462,9 @@
           "To further foster new emerging topics and areas on multimedia, ICME2009 strongly",
           "welcome researchers, developers, and practitioners to organize workshops in",
           "conjunction with the ICME2009 main conference. Interested organizers please directly",
-          "Medical signal processing"
+          "Medical signal processing",
+          "ICME",
+          "CV"
         ],
         "scope": "The IEEE International Conference on Multimedia & Expo (ICME) is an academic research conference in Computer Networks and Communications, Computer Science Applications, covering topics including multimedia, machine learning, artificial intelligence, deep learning, (but are not limited to).",
         "submission_deadlines": [],
@@ -30293,7 +30552,9 @@
           "methodologies; corpora; annotation and browsing of multimodal",
           "interactive data; W3C and other standards for multimodal interaction and",
           "interaction",
-          "multimedia"
+          "multimedia",
+          "ICMI",
+          "CV"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -30345,7 +30606,9 @@
           "artificial intelligence",
           "deep learning",
           "computer science",
-          "statistics"
+          "statistics",
+          "ICML",
+          "ML"
         ],
         "scope": "International Conference on Machine Learning (ICML) is an academic research conference in Machine Learning, covering topics including machine learning, learning theory, optimization, probabilistic inference, General Machine Learning (active learning, clustering, online learning, ranking, reinforcement learning, supervised, semi- and self-supervised learning, time series analysis, etc.).",
         "submission_deadlines": [],
@@ -30655,7 +30918,9 @@
           "Retrieval from multimodal lifelogs",
           "Database architectures for storage and retrieval",
           "Novel multimedia data management systems and applications",
-          "Applications in forensic, biomedical image and video collections"
+          "Applications in forensic, biomedical image and video collections",
+          "ICMR",
+          "CV"
         ],
         "scope": "ACM SIGMM International Conference on Multimedia Retrieval (ICMR) is an academic research conference in Computer Vision and Multimedia Computation, Data Management and Data Science, covering topics including artificial intelligence, computer science, machine learning, multimedia, Multimedia content-based search and retrieval systems.",
         "submission_deadlines": [],
@@ -31635,7 +31900,9 @@
           "Track 1: Artificial Intelligence, Machine Learning for Pattern Analysis",
           "statistical, syntactic and structural pattern recognition",
           "classification and clustering",
-          "artificial neural networks architectures and models"
+          "artificial neural networks architectures and models",
+          "ICPR",
+          "ML"
         ],
         "scope": "International Conference on Pattern Recognition (ICPR) is an academic research conference in Computer Vision and Pattern Recognition, covering topics including Artificial Intelligence, Pattern Recognition and Machine Learning, Computer and Robot Vision, Image, Speech, Signal and Video Processing, Biometrics and Human Computer Interaction, Document Analysis and Recognition.",
         "submission_deadlines": [],
@@ -31726,7 +31993,9 @@
           "control",
           "artificial intelligence",
           "engineering",
-          "science"
+          "science",
+          "ICRA",
+          "RO"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -32004,7 +32273,12 @@
           "Software services - Software testing",
           "Software visualization - Specification and modeling languages",
           "Tools and environments - Traceability",
-          "Ubiquitous/pervasive software systems - Validation and verification"
+          "Ubiquitous/pervasive software systems - Validation and verification",
+          "IEEE/ACM International Conference on Software Engineering",
+          "ICSE",
+          "SEC",
+          "CONF",
+          "ASTAR"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -32189,7 +32463,11 @@
           "Evolution of non-code artifacts",
           "Evolution and reengineering of business models and processes",
           "Maintenance-related testing (e.g., regression testing)",
-          "UVic Engineering and Computer Science building — ECS"
+          "UVic Engineering and Computer Science building — ECS",
+          "International Conference on Software Maintenance and Evolution - Research Track",
+          "ICSME",
+          "CO",
+          "RPT"
         ],
         "scope": "International Conference on Software Maintenance and Evolution (ICSME) is an academic research conference in Software Engineering, covering topics including software engineering, software maintenance, software evolution, maintenance, evolution.",
         "submission_deadlines": [],
@@ -33465,7 +33743,9 @@
           "Studies of digital humanities (culture, history, arts) using social media",
           "Psychological, personality-based and ethnographic studies of social media",
           "Analysis of the relationship between social media and mainstream media",
-          "Qualitative and quantitative studies of social media"
+          "Qualitative and quantitative studies of social media",
+          "ICWSM",
+          "DM"
         ],
         "scope": "The International AAAI Conference on Web and Social Media (ICWSM) is an academic research conference in Applied Computing, Data Management and Data Science, covering topics including social media, computational social science, web, Studies of digital humanities (culture, history, arts) using social media, Psychological, personality-based and ethnographic studies of social media.",
         "submission_deadlines": [],
@@ -34857,7 +35137,13 @@
         "subject_area": [
           "Cybersecurity and Privacy"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "IFIP International Information Security and Privacy Conference",
+          "IFIPSEC",
+          "SEC",
+          "CONF",
+          "CORE-B"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://ifipsec.org/"
@@ -35157,7 +35443,9 @@
           "Domain Adaptation and Few-Shot Learning",
           "Constraint Satisfaction and Optimization",
           "Reinforcement Learning in Robotics",
-          "Natural Language Processing Techniques"
+          "Natural Language Processing Techniques",
+          "IJCAI",
+          "ML"
         ],
         "scope": "International Joint Conference on Artificial Intelligence (IJCAI) is an academic research conference in Artificial Intelligence, covering topics including artificial intelligence, computational intelligence, data science, Logic, Reasoning, and Knowledge, AI-based Problem Solving and Planning.",
         "submission_deadlines": [],
@@ -35752,7 +36040,13 @@
           "communications",
           "communication",
           "internet",
-          "measurement"
+          "measurement",
+          "ACM Internet Measurement Conference",
+          "IMC",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-A"
         ],
         "scope": "ACM Internet Measurement Conference (IMC) is an academic research conference in Distributed Computing and Systems Software, covering topics including networking, mesurements, security, performance, measurements.",
         "submission_deadlines": [],
@@ -36554,7 +36848,10 @@
           "Topic Modeling",
           "Emotion and Mood Recognition",
           "Voice and Speech Disorders",
-          "Advanced Adaptive Filtering Techniques"
+          "Advanced Adaptive Filtering Techniques",
+          "InterSpeech",
+          "INTERSPEECH",
+          "SP"
         ],
         "scope": "Conference of the International Speech Communication Association (InterSpeech) is an academic research conference in Language and Linguistics, Human-Computer Interaction, Signal Processing, covering topics including Speech Recognition and Synthesis, Speech and Audio Processing, Music and Audio Processing, Natural Language Processing Techniques, Speech and dialogue systems.",
         "submission_deadlines": [],
@@ -37144,7 +37441,9 @@
           "automation",
           "intelligent systems",
           "intelligent robots",
-          "industrial electronics"
+          "industrial electronics",
+          "IROS",
+          "RO"
         ],
         "scope": "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) is an academic research conference in Artificial Intelligence, Computer Systems Engineering, covering topics including robotics, artificial intelligence, autonomous systems, automation, intelligent systems.",
         "submission_deadlines": [],
@@ -37440,7 +37739,14 @@
           "big data",
           "data mining",
           "information security",
-          "privacy"
+          "privacy",
+          "Information Security Conference",
+          "ISC",
+          "CRYPTO",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-C"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -38653,7 +38959,10 @@
         "subject_area": [
           "Artificial Intelligence"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "ISMIS",
+          "DM"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": null
@@ -39295,7 +39604,13 @@
           "network security",
           "security systems",
           "access control",
-          "trusted computing"
+          "trusted computing",
+          "International Conference on Information Security Practice and Experience",
+          "ISPEC",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-C"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -39645,7 +39960,11 @@
           "Services reliability engineering (cloud services, problem reporting services)",
           "Validation and verification, testing",
           "Fault tolerance, survivability, and resilience of software systems",
-          "computer"
+          "computer",
+          "International Symposium on Software Reliability Engineering - Research Track",
+          "ISSRE",
+          "CO",
+          "RPT"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -39692,7 +40011,12 @@
           "verification",
           "test generation",
           "programming languages",
-          "software engineering"
+          "software engineering",
+          "ACM SIGSOFT International Symposium on Software Testing and Analysis",
+          "ISSTA",
+          "SEC",
+          "CONF",
+          "CORE-A"
         ],
         "scope": "ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA) is an academic research conference in Software Engineering, covering topics including software testing, software analysis, software validation, software verification, testing.",
         "submission_deadlines": [],
@@ -39994,7 +40318,9 @@
           "textiles",
           "context recognition",
           "eyewear",
-          "wearable"
+          "wearable",
+          "ISWC",
+          "KR"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -41690,7 +42016,14 @@
           "o Law, Policy, Ethics and Related Technologies",
           "+ Digital Forensics",
           "+ Information Law and Ethics",
-          "Instructions for Authors"
+          "Instructions for Authors",
+          "International Workshop on Security",
+          "IWSEC",
+          "SEC",
+          "PRIV",
+          "CRYPTO",
+          "SHOP",
+          "OTHERS"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -41994,7 +42327,9 @@
         ],
         "scope_keywords": [
           "data mining",
-          "knowledge discovery"
+          "knowledge discovery",
+          "KDD",
+          "DM"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -42464,7 +42799,8 @@
           "Program: Thomas Eiter (TU Vienna), Sheila McIlraith (U Toronto)",
           "Local Organization: Giuseppe De Giacomo, Marco Schaerf (U \"La Sapienza\", Rome)",
           "Doctoral Consortium: Esra Erdem (Sabanci University), Frank Wolter (U Liverpool)",
-          "Publicity: Benjamin Johnston, Mary-Anne Williams (UT Sydney)"
+          "Publicity: Benjamin Johnston, Mary-Anne Williams (UT Sydney)",
+          "KR"
         ],
         "scope": "International Conference on Principles of Knowledge Representation and Reasoning (KR) is an academic research conference in Artificial Intelligence, Theory of Computation, covering topics including knowledge representation, ontology formalisms, qualitative reasoning, Argumentation, Belief change.",
         "submission_deadlines": [],
@@ -43407,7 +43743,8 @@
         "scope_keywords": [
           "NLP",
           "computational linguistics",
-          "natural language processing"
+          "natural language processing",
+          "LREC"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -44287,7 +44624,9 @@
           "visualization",
           "medical robotics",
           "computer assisted surgery",
-          "computer assisted intervention"
+          "computer assisted intervention",
+          "MICCAI",
+          "CV"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -45682,7 +46021,11 @@
         "scope_keywords": [
           "software engineering",
           "data mining",
-          "software"
+          "software",
+          "Mining Software Repositories - Technical Papers",
+          "MSR",
+          "CO",
+          "RPT"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -46037,7 +46380,10 @@
         "subject_area": [
           "Artificial Intelligence"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "NAACL",
+          "NLP"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://2027.naacl.org/"
@@ -46170,7 +46516,12 @@
           "Workshops",
           "The IEEE International Symposium on Network Computing and Applications is",
           "computer",
-          "networking"
+          "networking",
+          "International Symposium on Network Computing and Applications",
+          "NCA",
+          "SEC",
+          "CONF",
+          "CORE-B"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -46207,7 +46558,15 @@
         "subject_area": [
           "Cybersecurity and Privacy"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "ISOC Network and Distributed System Security Symposium",
+          "NDSS",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "ASTAR",
+          "TOP4"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://www.ndss-symposium.org/ndss2027/"
@@ -46438,7 +46797,11 @@
           "Information Systems",
           "Signal Processing"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "NeurIPS",
+          "NEURIPS",
+          "ML"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://neurips.cc/Conferences/2026"
@@ -47087,7 +47450,13 @@
           "privacy",
           "computer science",
           "information technology",
-          "cryptography"
+          "cryptography",
+          "New Security Paradigms Workshop",
+          "NSPW",
+          "SEC",
+          "PRIV",
+          "SHOP",
+          "OTHERS"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -48188,7 +48557,9 @@
           "foundations",
           "The topics of relevance for the conference papers include but not limited",
           "knowledge discovery",
-          "data base"
+          "data base",
+          "PAKDD",
+          "DM"
         ],
         "scope": "Pacific-Asia Conference on Knowledge Discovery and Data Mining (PAKDD) is an academic research conference in Data Management and Data Science, covering topics including data mining, machine learning, data science, data engineering, big data.",
         "submission_deadlines": [],
@@ -48247,7 +48618,13 @@
           "networks",
           "wireless",
           "internet",
-          "traffic measurement"
+          "traffic measurement",
+          "Passive and Active Measurement Conference",
+          "PAM",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-B"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -48975,7 +49352,12 @@
           "Policy, law, and human rights relating to privacy",
           "Privacy and anonymity in peer-to-peer architectures",
           "Privacy in Ubiquitous Computing Environments",
-          "Privacy vulnerabilities and their impact on phishing and identity theft"
+          "Privacy vulnerabilities and their impact on phishing and identity theft",
+          "Privacy Enhancing Technologies Symposium",
+          "PETS",
+          "PRIV",
+          "CONF",
+          "CORE-A"
         ],
         "scope": "Privacy Enhancing Technologies Symposium (PETS) is an academic research conference in Cybersecurity and Privacy, covering topics including privacy, security, blockchain, cloud, Access control and identity management with privacy.",
         "submission_deadlines": [],
@@ -49138,7 +49520,12 @@
         "scope_keywords": [
           "cryptography",
           "public",
-          "public-key cryptography"
+          "public-key cryptography",
+          "International Conference on Practice and Theory of Public Key Cryptography",
+          "PKC",
+          "CRYPTO",
+          "CONF",
+          "CORE-B"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -50013,7 +50400,12 @@
         "subject_area": [
           "Cybersecurity and Privacy"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "International Conference on Post-Quantum Cryptography",
+          "PQCRYPTO",
+          "CRYPTO",
+          "CONF"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": null
@@ -50599,7 +50991,13 @@
           "Steganography and steganalysis",
           "Lattice-based security reductions",
           "Pairing-based provably secure cryptography",
-          "Instructions for authors"
+          "Instructions for authors",
+          "International Conference on Provable and Practical Security",
+          "PROVSEC",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-C"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -50999,7 +51397,13 @@
           "applications of trust",
           "trust and economics",
           "trust in e-commerce",
-          "reputation systems"
+          "reputation systems",
+          "Annual International Conference on Privacy, Security, and Trust",
+          "PST",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-C"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -51605,7 +52009,12 @@
           "Security and privacy in cloud computing",
           "Security and privacy of social networks",
           "system security",
-          "intrusion detection"
+          "intrusion detection",
+          "International Symposium on Research in Attacks, Intrusions and Defenses",
+          "RAID",
+          "SEC",
+          "CONF",
+          "CORE-A"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -52066,7 +52475,10 @@
           "artificial intelligence",
           "HCI",
           "web",
-          "knowledge discovery"
+          "knowledge discovery",
+          "RecSys",
+          "RECSYS",
+          "DM"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -52280,7 +52692,10 @@
           "intelligence and emotion",
           "communications",
           "human-robot interaction",
-          "industrial electronics"
+          "industrial electronics",
+          "RO-MAN",
+          "ROMAN",
+          "RO"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -52931,7 +53346,13 @@
         "subject_area": [
           "Software"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "Selected Areas in Cryptography",
+          "SAC",
+          "CRYPTO",
+          "CONF",
+          "CORE-B"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": null
@@ -53157,7 +53578,14 @@
           "o Theoretical foundations for access control models",
           "o Usability in access control systems",
           "o Usage control",
-          "o Trust models"
+          "o Trust models",
+          "ACM Symposium on Access Control Models and Technologies",
+          "SACMAT",
+          "CRYPTO",
+          "SEC",
+          "CONF",
+          "PRIV",
+          "CORE-C"
         ],
         "scope": "ACM Symposium on Access Control Models and Technologies (SACMAT) is an academic research conference in Cybersecurity and Privacy, covering topics including access control, authentication, security, privacy, authorization.",
         "submission_deadlines": [],
@@ -53489,7 +53917,11 @@
           "Evaluation Criteria",
           "data mining",
           "computer science",
-          "software testing"
+          "software testing",
+          "International Conference on Software Analysis, Evolution and Reengineering - Research Papers",
+          "SANER",
+          "CO",
+          "RPT"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -54405,7 +54837,9 @@
           "Supply Chain Management",
           "Interestingness and Relevance",
           "The conference will feature workshops",
-          "Please see the SDM 2021 website for"
+          "Please see the SDM 2021 website for",
+          "SDM",
+          "DM"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -54617,7 +55051,11 @@
           "self-management",
           "self-adaptive",
           "software self-adaptation",
-          "software self-management"
+          "software self-management",
+          "International Conference on Software Engineering for Adaptive and Self-Managing Systems- Research Track",
+          "SEAMS",
+          "CO",
+          "RPT"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -54768,7 +55206,14 @@
         "subject_area": [
           "Cybersecurity and Privacy"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "International Conference on Security and Cryptography",
+          "SECRYPT",
+          "SEC",
+          "CRYPTO",
+          "CONF",
+          "CORE-C"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://secrypt.scitevents.org/ImportantDates.aspx"
@@ -54845,7 +55290,12 @@
           "research directions in the field. SecureComm also serves as a venue",
           "for learning about state-of-the-art in security and privacy research,",
           "Selected papers will be published at a special issue of IJIS",
-          "INSTRUCTIONS FOR AUTHORS"
+          "INSTRUCTIONS FOR AUTHORS",
+          "EAI International Conference on Security and Privacy in Communication Networks​",
+          "SECURECOMM",
+          "SEC",
+          "CONF",
+          "CORE-C"
         ],
         "scope": "International Conference on Security and Privacy in Communication Networks (SecureComm) is an academic research conference in Cybersecurity and Privacy, covering topics including secure communications, web and systems security, malware analysis, secure routing, TOPIC.",
         "submission_deadlines": [],
@@ -55879,7 +56329,10 @@
           "Computer Vision and Multimedia Computation",
           "Human-Centred Computing"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "SIGGRAPH",
+          "CG"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://s2027.siggraph.org/"
@@ -55917,7 +56370,11 @@
           "Computer Vision and Multimedia Computation",
           "Human-Centred Computing"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "SIGGRAPH Asia",
+          "SIGGRAPHASIA",
+          "CG"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://asia.siggraph.org/2027/"
@@ -55964,7 +56421,9 @@
           "Algorithms and Data Compression",
           "Web Data Mining and Analysis",
           "Advanced Bandit Algorithms Research",
-          "Advanced Text Analysis Techniques"
+          "Advanced Text Analysis Techniques",
+          "SIGIR",
+          "DM"
         ],
         "scope": "International Conference on Research on Development in Information Retrieval (SIGIR) is an academic research conference in Data Management and Data Science, covering topics including information retrieval, information retreaval, IR, Information Retrieval and Search Behavior, Recommender Systems and Techniques.",
         "submission_deadlines": [],
@@ -57682,7 +58141,13 @@
           "computing",
           "society",
           "reports of replicating previously published studies and experiments, (new this year!)",
-          "user-interface"
+          "user-interface",
+          "Symposium on Usable Privacy and Security",
+          "SOUPS",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-A"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -57754,7 +58219,14 @@
           "Usable security and privacy",
           "Trustworthy computing",
           "Web security",
-          "Accountability"
+          "Accountability",
+          "IEEE Symposium on Security and Privacy",
+          "SPOAKLAND",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "ASTAR",
+          "TOP4"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -58334,7 +58806,12 @@
           "self stabilization",
           "self-stabilization",
           "formal methods",
-          "robustness"
+          "robustness",
+          "International Symposium on Stabilization, Safety, and Security of Distributed Systems",
+          "SSS",
+          "SEC",
+          "CONF",
+          "CORE-C"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -59508,7 +59985,13 @@
           "Cybersecurity and Privacy",
           "Theory of Computation"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "Theory of Cryptography Conference",
+          "TCC",
+          "CRYPTO",
+          "CONF",
+          "CORE-B"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://tcc.iacr.org/2026/"
@@ -60043,7 +60526,13 @@
           "privacy",
           "trust",
           "business",
-          "digital business"
+          "digital business",
+          "International Workshop on Trust, Privacy and Security in the Digital Society",
+          "TRUSTBUS",
+          "SEC",
+          "PRIV",
+          "SHOP",
+          "OTHERS"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -60263,7 +60752,13 @@
           "Security of 5G",
           "Privacy in grid/cloud/pervasive computing",
           "Forensics Track",
-          "networking"
+          "networking",
+          "International Conference on Trust, Security and Privacy in Computing and Communications",
+          "TRUSTCOM",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "CORE-B"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -60319,7 +60814,9 @@
           "neural network",
           "Formatting requirements",
           "are not limited to, computational biology, computer vision, speech",
-          "processing, computational linguistics, information retrieval, medical"
+          "processing, computational linguistics, information retrieval, medical",
+          "UAI",
+          "ML"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -60900,7 +61397,13 @@
           "Inclusive security and privacy",
           "Ethics in human-centric security and privacy research",
           "Workforce, labels, cyber-physical systems",
-          "Usability in smart manufacturing"
+          "Usability in smart manufacturing",
+          "Workshop on Usable Security and Privacy",
+          "USEC",
+          "SEC",
+          "PRIV",
+          "SHOP",
+          "OTHERS"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -60994,7 +61497,14 @@
           "Information and Cyber Security",
           "Software Testing and Debugging Techniques",
           "Digital and Cyber Forensics",
-          "Privacy, Security, and Data Protection"
+          "Privacy, Security, and Data Protection",
+          "USENIX Security Symposium",
+          "USENIXSECURITY",
+          "SEC",
+          "PRIV",
+          "CONF",
+          "ASTAR",
+          "TOP4"
         ],
         "scope": "USENIX Security Symposium is an academic research conference in Cybersecurity and Privacy, covering topics including Advanced Malware Detection Techniques, Security and Verification in Computing, Network Security and Intrusion Detection, Internet Traffic Analysis and Secure E-voting, User Authentication and Security Systems.",
         "submission_deadlines": [],
@@ -62280,7 +62790,9 @@
           "Graphics Recognition/Engineering Drawings",
           "Medical Analysis",
           "Human-Computer Interaction",
-          "Perception Aids for the Handicapped"
+          "Perception Aids for the Handicapped",
+          "WACV",
+          "['ML', 'CV']"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -64013,7 +64525,9 @@
           "==========",
           "Ranking and machine learning for ranking",
           "Algorithms and systems for Web-scale search and mining",
-          "========================"
+          "========================",
+          "WSDM",
+          "DM"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -64051,7 +64565,10 @@
           "Distributed Computing and Systems Software",
           "Data Management and Data Science"
         ],
-        "scope_keywords": [],
+        "scope_keywords": [
+          "WWW",
+          "DM"
+        ],
         "scope": null,
         "submission_deadlines": [],
         "homepage_url": "https://www2027.thewebconf.org/"
@@ -75986,7 +76503,8 @@
         "scope_keywords": [
           "International Workshop on Engineering and Cybersecurity of Critical Systems",
           "ENCYCRIS",
-          "WO"
+          "WO",
+          "FINANSE"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -76806,7 +77324,8 @@
         "scope_keywords": [
           "International Workshop on Software Engineering for Systems-of-Systems and Software Ecosystems",
           "SESESOS",
-          "WO"
+          "WO",
+          "STATIC"
         ],
         "scope": null,
         "submission_deadlines": [],
@@ -79026,6 +79545,129 @@
           }
         ],
         "homepage_url": "https://conf.researchr.org/home/ease-2025"
+      }
+    },
+    {
+      "core": {
+        "id": "2631",
+        "name": "Workshop on Security, Privacy, and Trust in Open-Source Ecosystems and Standards",
+        "acronym": "SafeOSE",
+        "source": "ICORE2026",
+        "rank": "Unranked",
+        "dblp": "No",
+        "primary_for": "4600",
+        "secondary_for": "",
+        "tertiary_for": "",
+        "portal_url": "https://www.ndss-symposium.org/ndss2027/submissions/cfp-safeose/",
+        "note": "Discovered via sec-deadlines",
+        "note_links": [],
+        "note_images": [],
+        "dblp_url": null,
+        "comments_count": 0,
+        "average_rating": null
+      },
+      "venue": {
+        "id": "CONF-1262",
+        "name": "Workshop on Security, Privacy, and Trust in Open-Source Ecosystems and Standards",
+        "acronym": "SafeOSE",
+        "issn": null,
+        "eissn": null,
+        "publisher": null,
+        "core_rank": null,
+        "subject_area": [
+          "Cybersecurity and Privacy",
+          "Computer Security"
+        ],
+        "scope_keywords": [
+          "Workshop on Security, Privacy, and Trust in Open-Source Ecosystems and Standards",
+          "SAFEOSE",
+          "SEC",
+          "PRIV",
+          "SHOP",
+          "OTHERS"
+        ],
+        "scope": null,
+        "submission_deadlines": [
+          {
+            "deadline": "2026-12-10T23:59:59-12:00",
+            "comment": "Submission (sec-deadlines)",
+            "year": 2027,
+            "timezone": "UTC",
+            "original_timezone": "AoE",
+            "original_deadlines": {
+              "deadline": "2026-12-10 23:59:59"
+            },
+            "deadline_dates": {
+              "deadline": "2026-12-10"
+            },
+            "utc_status": {
+              "deadline": "converted"
+            },
+            "link": "https://www.ndss-symposium.org/ndss2027/submissions/cfp-safeose/"
+          }
+        ],
+        "homepage_url": "https://www.ndss-symposium.org/ndss2027/submissions/cfp-safeose/"
+      }
+    },
+    {
+      "core": {
+        "id": "2632",
+        "name": "Workshop on Security Testing and Assurance for LLMs and Agents",
+        "acronym": "STALA",
+        "source": "ICORE2026",
+        "rank": "Unranked",
+        "dblp": "No",
+        "primary_for": "4600",
+        "secondary_for": "",
+        "tertiary_for": "",
+        "portal_url": "https://www.ndss-symposium.org/ndss2027/submissions/cfp-stala/",
+        "note": "Discovered via sec-deadlines",
+        "note_links": [],
+        "note_images": [],
+        "dblp_url": null,
+        "comments_count": 0,
+        "average_rating": null
+      },
+      "venue": {
+        "id": "CONF-1263",
+        "name": "Workshop on Security Testing and Assurance for LLMs and Agents",
+        "acronym": "STALA",
+        "issn": null,
+        "eissn": null,
+        "publisher": null,
+        "core_rank": null,
+        "subject_area": [
+          "Cybersecurity and Privacy",
+          "Computer Security"
+        ],
+        "scope_keywords": [
+          "Workshop on Security Testing and Assurance for LLMs and Agents",
+          "STALA",
+          "SEC",
+          "SHOP",
+          "OTHERS"
+        ],
+        "scope": null,
+        "submission_deadlines": [
+          {
+            "deadline": "2026-12-11T23:59:59-12:00",
+            "comment": "Submission (sec-deadlines)",
+            "year": 2027,
+            "timezone": "UTC",
+            "original_timezone": "AoE",
+            "original_deadlines": {
+              "deadline": "2026-12-11 23:59:59"
+            },
+            "deadline_dates": {
+              "deadline": "2026-12-11"
+            },
+            "utc_status": {
+              "deadline": "converted"
+            },
+            "link": "https://www.ndss-symposium.org/ndss2027/submissions/cfp-stala/"
+          }
+        ],
+        "homepage_url": "https://www.ndss-symposium.org/ndss2027/submissions/cfp-stala/"
       }
     }
   ]
