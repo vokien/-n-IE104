@@ -1,4 +1,8 @@
-"""Refresh CCF + WikiCFP, clean and atomically publish the conference-only schema."""
+"""Pipeline cap nhat du lieu hoi nghi tu CCF, WikiCFP va cac nguon GitHub.
+
+Thuc hien thu thap, hop nhat vong nop bai, lam giau metadata, lam sach
+du lieu va xuat ban atomic ra file conf.json theo schema chi dinh.
+"""
 from __future__ import annotations
 
 import argparse
@@ -34,7 +38,15 @@ POLICY_VERSION = 1
 
 @contextmanager
 def run_lock(state_dir):
-    # Keep the local lock outside the cache restored on another GitHub runner.
+    """Tao khoa doc quyen tren dia ben ngoai state_dir khi chay refresh.
+
+    Args:
+        state_dir (Path): Thu muc cache trang thai cua pipeline.
+
+    Yields:
+        None: Giu khoa trong suot phien chay va xoa khi thoat.
+    """
+    # Dat lock ben ngoai thu muc cache de tranh bi dong bo nham sang runner khac.
     state_dir.parent.mkdir(parents=True, exist_ok=True)
     lock = state_dir.with_name(state_dir.name + '.lock')
     try:
@@ -49,14 +61,38 @@ def run_lock(state_dir):
 
 
 def load(path):
+    """Doc va giai ma file JSON UTF-8 tu duong dan chi dinh.
+
+    Args:
+        path (str | Path): Duong dan toi file JSON.
+
+    Returns:
+        Any: Du lieu Python da giai ma tu JSON.
+    """
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
 def digest(path):
+    """Tinh chuoi bam SHA-256 cho noi dung file.
+
+    Args:
+        path (str | Path): Duong dan file can tinh checksum.
+
+    Returns:
+        str: Chuoi hex SHA-256 dai 64 ky tu.
+    """
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def validate_seed(seed):
+    """Kiem tra phien ban schema, tinh duy nhat CORE ID va cau truc seed.
+
+    Args:
+        seed (dict): Noi dung doc tu file seed.json.
+
+    Returns:
+        list[dict]: Danh sach ban ghi records hop le trong seed.
+    """
     if seed.get('schema_version') != 1 or seed.get('ranking_source') != 'ICORE2026':
         raise ValueError('Unexpected conference seed version')
     records = seed['records']
@@ -70,6 +106,14 @@ def validate_seed(seed):
 
 
 def deadline_day(timeline):
+    """Lay ngay duong lich UTC cua han nop bai chinh trong mot vong timeline.
+
+    Args:
+        timeline (dict): Doi tuong vong nop bai trong submission_deadlines.
+
+    Returns:
+        date | None: Ngay han chot dang date, hoac None neu khong co/loi.
+    """
     value = timeline.get('deadline')
     if value:
         try:
@@ -86,6 +130,14 @@ def deadline_day(timeline):
 
 
 def unique_terms(terms):
+    """Khu trung lap danh sach thuat ngu theo khoa chuan hoa giu thu tu dau.
+
+    Args:
+        terms (iterable[str]): Danh sach chuoi thuat ngu dau vao.
+
+    Returns:
+        list[str]: Danh sach thuat ngu da lam sach va loai bo trung lap.
+    """
     result = {}
     for value in terms:
         if isinstance(value, str) and value.strip():
@@ -94,16 +146,43 @@ def unique_terms(terms):
 
 
 def merged_rounds(editions, report):
-    """Keep distinct cycles; fill missing CCF milestones from a uniquely matched Wiki round."""
+    """Hop nhat cac vong nop bai tu nhieu nguon ma van giu cac ky khac nhau.
+
+    Uu tien giu moc CCF, bo sung cac moc con thieu tu vong WikiCFP khop
+    duy nhat theo ngay phat hanh va ghi nhan xung dot neu co.
+
+    Args:
+        editions (list[dict]): Danh sach cac ky to chuc tu CCF/Curated/Seed/Wiki.
+        report (dict): Tu dien bao cao ghi nhan so vong trung va xung dot.
+
+    Returns:
+        list[dict]: Danh sach cac vong nop bai da chuan hoa va khu trung lap.
+    """
     result, seen = [], {}
     origins = []
     report.setdefault('cross_source_date_conflicts', [])
 
     def published_day(item):
+        """Trich xuat phan ngay YYYY-MM-DD goc cua moc deadline.
+
+        Args:
+            item (dict): Vong nop bai da chuan hoa qua sources.rounds().
+
+        Returns:
+            str | None: Chuoi ngay 10 ky tu hoac None.
+        """
         value = item.get('original_deadlines', {}).get('deadline')
         return str(value)[:10] if value else None
 
     def cycle_label(item):
+        """Nhan dien nhan so vong/ky (1, 2, track...) tu comment cua vong.
+
+        Args:
+            item (dict): Vong nop bai can tach nhan chu ky.
+
+        Returns:
+            str | None: Ma chu ky/vong da chuan hoa hoac None neu khong co.
+        """
         label = prep.key(str(item.get('comment') or ''))
         match = re.search(r'\b(first|second|third|fourth|\d+(?:st|nd|rd|th)?)\s*(?:round|cycle)\b|\b(?:round|cycle)\s*(\d+)\b', label)
         if match:
@@ -115,6 +194,7 @@ def merged_rounds(editions, report):
 
     for edition in editions:
         for item in sources.rounds([edition]):
+            # Neu la vong tu WikiCFP, thu ghep vao vong CCF tuong ung de bo sung moc thieu.
             if edition.get('_origin') == 'wiki' and published_day(item):
                 matches = [i for i, existing in enumerate(result) if origins[i] == 'ccf'
                            and existing.get('year') == item.get('year')
@@ -134,8 +214,8 @@ def merged_rounds(editions, report):
                             zone = item.get('original_timezones', {}).get(field, item.get('original_timezone'))
                             existing.setdefault('original_timezones', {})[field] = zone
                         elif old_value and new_value:
-                            # Date-only and AoE UTC dates may differ legitimately. Compare
-                            # original published dates rather than inventing another round.
+                            # Ngay chi-ngay va ngay UTC theo AoE co the lech 1 ngay hop le;
+                            # so sanh ngay goc phat hanh thay vi tao them vong gia.
                             old_day = str(existing.get('original_deadlines', {}).get(field, old_value))[:10]
                             new_day = str(item.get('original_deadlines', {}).get(field, new_value))[:10]
                             both_clock = (existing.get('utc_status', {}).get(field) == 'converted'
@@ -149,7 +229,7 @@ def merged_rounds(editions, report):
                 if len(matches) > 1:
                     report['cross_source_date_conflicts'].append({'year': item.get('year'),
                         'published_day': published_day(item), 'policy': 'wiki_round_ambiguous_kept_separate'})
-            # Preserve distinguishable tracks/cycles even when they share a deadline.
+            # Giu nguyen cac track/vong phan biet du co chung han chot nop bai.
             timing = tuple((field, item.get(field), item.get('deadline_dates', {}).get(field))
                            for field in sources.TIME_FIELDS)
             identity = (item.get('year'), prep.key(str(item.get('comment') or '')),
@@ -164,10 +244,23 @@ def merged_rounds(editions, report):
 
 
 def build_rows(records, ccf_records, wiki, report, curated_deadlines=None):
+    """Tong hop danh sach ban ghi hoi nghi tu seed, CCF, curated repos va WikiCFP.
+
+    Args:
+        records (list[dict]): Danh sach ban ghi seed da kiem dinh.
+        ccf_records (list[dict]): Danh sach hoi nghi doc tu kho CCFDDL.
+        wiki (dict): Anh xa CORE ID -> danh sach su kien WikiCFP da xac minh.
+        report (dict): Tu dien bao cao thong ke va xung dot.
+        curated_deadlines (dict | None): Han chot theo acronym tu GitHub repos.
+
+    Returns:
+        list[dict]: Danh sach ban ghi hoi nghi dung thu tu truong FIELDS.
+    """
     core = [r['core'] for r in records]
     matched = {}
     report['ccf_matches'] = []
     curated_deadlines = curated_deadlines or {}
+    # Doi sanh tung hoi nghi CCFDDL voi bang xep hang CORE.
     for entry in ccf_records:
         hit, method, candidates = sources.match_record(entry, core)
         report['ccf_matches'].append({'title': entry['data']['title'],
@@ -187,7 +280,7 @@ def build_rows(records, ccf_records, wiki, report, curated_deadlines=None):
             venue['subject_area'] = ['Computer Science']
         venue.setdefault('scope', None)
         events = wiki.get(key, [])
-        # Verify detail identity again when consuming restored checkpoint data.
+        # Xac minh lai danh tinh su kien khi doc tu checkpoint cu.
         events = [e for e in events if verified_event(record, e)]
         sorted_events = sorted(events, key=lambda e: e.get('year') or 0, reverse=True)
         venue['scope_keywords'] = unique_terms(venue['scope_keywords'] +
@@ -198,26 +291,27 @@ def build_rows(records, ccf_records, wiki, report, curated_deadlines=None):
                     venue['scope'] = e['scope']
                     break
 
-        # Priority 1: CCF Deadlines
+        # Uu tien 1: Han chot tu CCFDDL.
         ccf_rounds = [dict(e, _origin='ccf') for e in matched.get(key, [])]
 
-        # Priority 2: Curated Repos (AI-deadlines, Sec-deadlines, SE-deadlines)
+        # Uu tien 2: Kho GitHub curated (AI-deadlines, Sec-deadlines, SE-deadlines).
         acr_key = normalize_acronym(venue.get('acronym') or record['core'].get('acronym') or '')
         curated_rounds = [dict(e, _origin='curated') for e in curated_deadlines.get(acr_key, [])]
 
-        # Existing seeded/discovered deadlines
+        # Han chot san co trong seed / kham pha truoc do.
         seed_rounds = [dict(e, _origin='seed') for e in venue.get('submission_deadlines', [])]
 
-        # Priority 3: WikiCFP rounds
+        # Uu tien 3: Cac ky thu thap tu WikiCFP.
         wiki_rounds = [dict(e, _origin='wiki') for e in events]
 
         editions = ccf_rounds + curated_rounds + seed_rounds + wiki_rounds
         venue['submission_deadlines'] = merged_rounds(editions, report)
+        # Chi cap nhat homepage_url theo ky moi nhat neu tat ca nguon thong nhat 1 URL.
         usable = [e for e in editions if prep.clean_url(e.get('link')) and isinstance(e.get('year'), int)]
         if usable:
             latest = max(e['year'] for e in usable)
             urls = {prep.clean_url(e['link']) for e in usable if e['year'] == latest}
-            # Do not pick an arbitrary first URL among conflicting candidates.
+            # Khong chon bua mot URL khi co nhieu ung vien xung dot.
             if len(urls) == 1:
                 venue['homepage_url'] = next(iter(urls))
         report['wiki_date_conflicts'].extend({'core_id': key, 'event_id': e['id'], 'conflicts': e['date_conflicts']}
@@ -227,11 +321,29 @@ def build_rows(records, ccf_records, wiki, report, curated_deadlines=None):
 
 
 def verified_event(record, event):
+    """Kiem tra su kien WikiCFP co khop voi thong tin core hoac venue khong.
+
+    Args:
+        record (dict): Ban ghi seed chua cap 'core' va 'venue'.
+        event (dict): Thong tin su kien WikiCFP (gom name va label).
+
+    Returns:
+        bool: True neu khop voi it nhat mot trong hai mo ta core/venue.
+    """
     return any(sources.wiki_identity(candidate, event.get('name', ''), event.get('label', ''))
                for candidate in (record['core'], record['venue']))
 
 
 def crawl_one(record, client):
+    """Tim kiem va thu thap tat ca ky hoi nghi hop le tren WikiCFP cho 1 ban ghi.
+
+    Args:
+        record (dict): Ban ghi seed cua hoi nghi muc tieu.
+        client (WikiClient): Client HTTP quan ly rate-limit, robots va cache.
+
+    Returns:
+        list[dict]: Danh sach su kien WikiCFP da xac minh danh tinh.
+    """
     queries = list(dict.fromkeys([record['core']['name'], record['core']['acronym'],
                                  record['venue']['name'], record['venue']['acronym']]))
     accepted = {}
@@ -245,7 +357,7 @@ def crawl_one(record, client):
             if len(visited) >= 300:
                 raise SourceError('WikiCFP pagination exceeds safety limit; no partial publish')
             html = client.fetch(url)
-            # A maintenance/error page must not become a successful empty search.
+            # Ngan trang bao tri/loi HTML bi hieu nham la ket qua tim kiem rong hop le.
             soup = BeautifulSoup(html, 'html.parser')
             valid_form = any('tool.search' in str(form.get('action', '')) and form.find('input', attrs={'name': 'q'})
                              for form in soup.find_all('form'))
@@ -270,6 +382,14 @@ def crawl_one(record, client):
 
 
 def fetch_ccf(directory):
+    """Tai snapshot kho ccfddl/ccf-deadlines kem kiem tra SHA-256 va giai nen YAML.
+
+    Args:
+        directory (Path): Thu muc luu snapshot.zip, commit.json va raw YAML.
+
+    Returns:
+        tuple[list[dict], dict]: Cap (danh sach ban ghi CCF, metadata commit).
+    """
     directory.mkdir(parents=True, exist_ok=True)
     archive = directory / 'snapshot.zip'
     metadata = directory / 'commit.json'
@@ -281,6 +401,7 @@ def fetch_ccf(directory):
         body = github_get(f'https://codeload.github.com/ccfddl/ccf-deadlines/zip/{sha}')
         temporary = directory / 'snapshot.download'
         temporary.write_bytes(body)
+        # Kiem tra tinh toan ven va gioi han dung luong giai nen toi da 96 MB.
         with zipfile.ZipFile(temporary) as zipped:
             if sum(item.file_size for item in zipped.infolist()) > 96 * 1024 * 1024 or zipped.testzip():
                 raise SourceError('Invalid/oversize CCF archive')
@@ -295,7 +416,17 @@ def fetch_ccf(directory):
 
 
 def clean_select(rows, cutoff, report):
-    # Same pure functions as notebook 14; all cleaning runs before date filtering.
+    """Chay pipeline lam sach, loc bo vong deadline qua han va kiem tra bat buoc.
+
+    Args:
+        rows (list[dict]): Danh sach ban ghi hoi nghi truoc khi lam sach.
+        cutoff (date): Moc ngay cat bo cac han nop bai cu (chi giu day > cutoff).
+        report (dict): Tu dien bao cao ghi nhan thay doi, loi va ban ghi bi loai.
+
+    Returns:
+        list[dict]: Danh sach ban ghi dat chuan cuoi cung san sang xuat ban.
+    """
+    # Chay bo lam sach giong notebook 14 truoc khi loc theo ngay han chot.
     with tempfile.TemporaryDirectory(prefix='ie104-conf-') as work:
         raw = Path(work) / 'conf_raw.json'
         sources.write_json(raw, rows)
@@ -306,7 +437,7 @@ def clean_select(rows, cutoff, report):
         old = row['submission_deadlines']
         row['submission_deadlines'] = [t for t in old if (day := deadline_day(t)) is not None and day > cutoff]
         removed += len(old) - len(row['submission_deadlines'])
-    # filter_required is kept identical to the notebook implementation.
+    # Loc bat buoc scope_keywords va submission_deadlines sau khi cat deadline cu.
     from selection import filter_required
     retained, dropped = filter_required(cleaned, ['scope_keywords', 'submission_deadlines'])
     report.update(input_conferences=len(rows), retained_conferences=len(retained),
@@ -318,6 +449,15 @@ def clean_select(rows, cutoff, report):
 
 
 def assert_final(rows, cutoff):
+    """Kiem dinh lan cuoi cau truc, thu tu truong va tinh hop le cua han chot.
+
+    Args:
+        rows (list[dict]): Danh sach ban ghi chuan bi xuat ban.
+        cutoff (date): Moc ngay toi thieu cho moi vong nop bai dau ra.
+
+    Returns:
+        None: Nem ValueError neu phat hien bat ky vi pham nao.
+    """
     prep.check_structure(rows, 'conference')
     if any(tuple(row) != FIELDS for row in rows):
         raise ValueError('Unexpected conference field order')
@@ -331,7 +471,18 @@ def assert_final(rows, cutoff):
 
 
 def publish(rows, output, seed_records):
+    """Kiem tra tinh nhat quan ID voi seed va ghi atomic ra file output.
+
+    Args:
+        rows (list[dict]): Danh sach ban ghi hoi nghi da kiem dinh.
+        output (Path): Duong dan file JSON dich (data/conf.json).
+        seed_records (list[dict]): Danh sach ban ghi goc trong seed.
+
+    Returns:
+        bool: True neu noi dung file thay doi va da ghi moi, False neu khong doi.
+    """
     registry = {r['venue']['id']: r['venue'] for r in seed_records}
+    # Bao ve tinh bat bien cua ID cong khai: ID cu phai khop ten/acronym trong seed.
     if output.exists():
         previous_rows = load(output)
         prep.check_structure(previous_rows, 'conference')
@@ -350,6 +501,17 @@ def publish(rows, output, seed_records):
 
 
 def write_github_output(status: str, completed_count: int | None = None, total_count: int | None = None, target_path: Path | str | None = None):
+    """Ghi trang thai va tien do chay vao file GITHUB_OUTPUT neu co.
+
+    Args:
+        status (str): Trang thai chay ('complete', 'paused', ...).
+        completed_count (int | None): So hoi nghi da xu ly xong.
+        total_count (int | None): Tong so hoi nghi trong seed.
+        target_path (Path | str | None): Duong dan ghi de bien moi truong GITHUB_OUTPUT.
+
+    Returns:
+        None: Bo qua loi OSError neu khong ghi duoc.
+    """
     output_target = target_path or os.environ.get('GITHUB_OUTPUT')
     if output_target:
         try:
@@ -364,7 +526,19 @@ def write_github_output(status: str, completed_count: int | None = None, total_c
 
 
 def find_smart_delta_ids(records, ccf_records, curated_deadlines, cutoff):
-    """Identify CORE IDs with active future CFP deadlines (>= cutoff) in priority sources (CCF, Curated)."""
+    """Xac dinh cac CORE ID da co han nop bai tuong lai tu CCF hoac curated repos.
+
+    Giam tai crawl WikiCFP cho nhung hoi nghi da co du lieu han chot moi.
+
+    Args:
+        records (list[dict]): Danh sach ban ghi seed.
+        ccf_records (list[dict]): Danh sach ban ghi CCFDDL.
+        curated_deadlines (dict): Han chot theo acronym tu GitHub curated repos.
+        cutoff (date): Moc ngay toi thieu de xem la con hieu luc.
+
+    Returns:
+        set[str]: Tap CORE ID co the bo qua WikiCFP trong dot Smart Delta.
+    """
     active_ids = set()
     core_list = [r['core'] for r in records]
     for entry in ccf_records:
@@ -398,9 +572,33 @@ def find_smart_delta_ids(records, ccf_records, curated_deadlines, cutoff):
 
 
 def _run(seed_path, state_dir, output, cutoff, workers=4, max_minutes=45, request_client=None, ccf_fetch=fetch_ccf, smart_delta=True, github_output=None, enrich=None, enrich_limit=40, enrich_fetcher=None):
+    """Dieu phoi toan bo quy trinh cap nhat hoi nghi co ho tro checkpoint/resume.
+
+    Bao gom nap seed, tai curated GitHub, kiem tra fingerprint cache, tai CCF,
+    crawl song song WikiCFP co Smart Delta, fallback khi dut mang, lam giau
+    metadata, lam sach va xuat ban atomic.
+
+    Args:
+        seed_path (Path): Duong dan file seed.json.
+        state_dir (Path): Thu muc luu checkpoint va bao cao report.json.
+        output (Path): Duong dan file JSON dich (data/conf.json).
+        cutoff (date): Moc ngay cat han chot.
+        workers (int): So luong luong crawl WikiCFP song song.
+        max_minutes (int): Ngan sach thoi gian toi da (phut) cho mot phien.
+        request_client (WikiClient | None): Client gia lap/tuy chon khi test.
+        ccf_fetch (callable): Ham tai du lieu CCFDDL.
+        smart_delta (bool): Bat/tat bo qua WikiCFP voi hoi nghi da co han CCF/Curated.
+        github_output (Path | None): Duong dan ghi output cho GitHub Actions.
+        enrich (bool | None): Bat/tat buoc goi mang OpenAlex khi lam giau.
+        enrich_limit (int): Gioi han luot goi OpenAlex API.
+        enrich_fetcher (callable | None): Ham tai tuy chon cho enricher.
+
+    Returns:
+        dict: Bao cao ket qua trang thai 'complete' hoac 'paused'.
+    """
     records = validate_seed(load(seed_path))
 
-    # Multi-source resilient load: Curated GitHub Deadlines (AI, Sec, SE)
+    # Nap du lieu GitHub curated (AI, Sec, SE) va dong bo hoi nghi moi vao seed.
     curated_deadlines = {}
     disc_stats = {'new_venues_discovered': 0, 'new_venues_added': [], 'existing_venues_matched': 0}
     if request_client is None:
@@ -414,6 +612,7 @@ def _run(seed_path, state_dir, output, cutoff, workers=4, max_minutes=45, reques
             seed_path.write_text(json.dumps(seed_data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             print(f"Synchronized {len(records)} records into {seed_path}.", flush=True)
 
+    # Tinh fingerprint tu seed va ma nguon de tu dong lam moi cache khi code/seed doi.
     fingerprint = hashlib.sha256((digest(seed_path) + ''.join(digest(HERE / name) for name in
         ('refresh.py', 'sources.py', 'wiki_extract.py', 'cleaning.py', 'selection.py', 'http_client.py', 'http_worker.py', 'robots.py', 'multi_sources.py', 'enricher.py'))).encode()).hexdigest()
     state_dir.mkdir(parents=True, exist_ok=True)
@@ -429,7 +628,7 @@ def _run(seed_path, state_dir, output, cutoff, workers=4, max_minutes=45, reques
     state_file = state_dir / 'state.json'
     state = load(state_file) if state_file.exists() else {}
     if state.get('fingerprint') != fingerprint or state.get('run_status') == 'complete':
-        # A completed cycle never makes the next refresh reuse stale network pages.
+        # Chu ky truoc da hoan tat hoac ma/seed doi -> xoa cache cu tranh dung trang cu.
         for name in ('pages', 'ccf'):
             child = state_dir / name
             if child.exists():
@@ -449,7 +648,7 @@ def _run(seed_path, state_dir, output, cutoff, workers=4, max_minutes=45, reques
         sources.write_json(state_file, state)
         completed = set(state.get('completed_ids', []))
 
-        # Smart Delta: Skip WikiCFP for venues with active deadlines in CCF or Curated repos
+        # Smart Delta: Bo qua crawl WikiCFP voi hoi nghi da co han moi tu CCF/Curated.
         if smart_delta:
             delta_ids = find_smart_delta_ids(records, ccf_entries, curated_deadlines, cutoff)
             newly_bypassed = 0
@@ -469,10 +668,17 @@ def _run(seed_path, state_dir, output, cutoff, workers=4, max_minutes=45, reques
         try:
             with ThreadPoolExecutor(max_workers=workers) as executor:
                 pending = {}
+
                 def submit_one():
+                    """Day them mot tac vu crawl_one vao ThreadPoolExecutor neu con job.
+
+                    Returns:
+                        None: Cap nhat map pending voi future -> CORE ID.
+                    """
                     job = next(jobs, None)
                     if job:
                         pending[executor.submit(crawl_one, job, client)] = job['core']['id']
+
                 for _ in range(workers):
                     submit_one()
                 while pending:
@@ -498,6 +704,7 @@ def _run(seed_path, state_dir, output, cutoff, workers=4, max_minutes=45, reques
             error = error or exc
 
         if error:
+            # Neu cham gioi han thoi gian (CrawlPaused), luu checkpoint va thoat mem.
             if isinstance(error, CrawlPaused):
                 state.update(run_status='paused', error=str(error))
                 state['completed_ids'] = sorted(completed)
@@ -511,6 +718,7 @@ def _run(seed_path, state_dir, output, cutoff, workers=4, max_minutes=45, reques
                     'total_count': len(records)
                 }
 
+            # Neu dut mang hoac timeout WikiCFP, chuyen sang che do offline_fallback.
             is_network_outage = False
             err_str = str(error).lower()
             if any(term in err_str for term in ('network error', 'timeout', 'timed out', 'connection refused', 'wikicfp stopped', 'errno')):
@@ -543,6 +751,7 @@ def _run(seed_path, state_dir, output, cutoff, workers=4, max_minutes=45, reques
             'seed_sha256': digest(seed_path)
         }
         rows = build_rows(records, ccf_entries, state['wiki'], report, curated_deadlines)
+        # Lam giau metadata (FoR + OpenAlex + scope) truoc khi chay pipeline lam sach.
         do_enrich = (request_client is None) if enrich is None else bool(enrich)
         core_by_id = {r['venue']['id']: r['core'] for r in records}
         priority_ids = {
@@ -559,7 +768,7 @@ def _run(seed_path, state_dir, output, cutoff, workers=4, max_minutes=45, reques
             priority_ids=priority_ids,
         )
         rows = clean_select(rows, cutoff, report)
-        # Report must serialize successfully before touching the public dataset.
+        # Bao cao report.json phai ghi thanh cong truoc khi cham vao du lieu cong khai.
         sources.write_json(state_dir / 'report.json', report)
         report['changed'] = publish(rows, output, records)
         sources.write_json(state_dir / 'report.json', report)
@@ -587,6 +796,18 @@ def _run(seed_path, state_dir, output, cutoff, workers=4, max_minutes=45, reques
 
 
 def run(seed_path, state_dir, output, cutoff, **kwargs):
+    """Chay _run trong ngu canh khoa doc quyen run_lock(state_dir).
+
+    Args:
+        seed_path (Path): Duong dan file seed.json.
+        state_dir (Path): Thu muc cache trang thai.
+        output (Path): Duong dan file JSON dich.
+        cutoff (date): Moc ngay cat han chot.
+        **kwargs: Cac tham so bo sung chuyen tiep cho _run().
+
+    Returns:
+        dict: Bao cao ket qua tu _run().
+    """
     with run_lock(state_dir):
         return _run(seed_path, state_dir, output, cutoff, **kwargs)
 
@@ -604,6 +825,7 @@ if __name__ == '__main__':
     parser.add_argument('--enrich-limit', type=int, default=40)
     parser.add_argument('--github-output', type=Path, default=None)
     args = parser.parse_args()
+    # Chan xuat ban ra bat ky file nao khac ngoai data/conf.json.
     if args.output.resolve() != (ROOT / 'data/conf.json').resolve():
         parser.error('Only data/conf.json may be published by this entry point')
     try:

@@ -1,6 +1,8 @@
 """
-Data sources and extraction adapters for journal metrics and Special Issues.
-Combines OpenAlex API (batch processing) and CFP hubs for Special Issues.
+Cac bo chuyen doi nguon du lieu cho chi so tap chi va Special Issues.
+
+Ket hop OpenAlex API (truy van theo lo), WikiCFP (Special Issues) va
+SCImago (danh muc CSV SJR cung trang chi tiet Scope).
 """
 
 from __future__ import annotations
@@ -36,9 +38,17 @@ SJR_DETAIL_URL = (
 
 
 def extract_response_text(resp) -> str:
-    """Safely extract UTF-8 text from Scrapling Response or MockResponse."""
+    """Trich xuat an toan van ban UTF-8 tu Scrapling Response hoac mock.
+
+    Args:
+        resp (any): Doi tuong phan hoi HTTP (co the la None).
+
+    Returns:
+        str: Chuoi van ban giai ma UTF-8, hoac chuoi rong neu khong co.
+    """
     if resp is None:
         return ""
+    # Thu lan luot cac thuoc tinh body, content, html_content va text
     body = getattr(resp, 'body', None)
     if isinstance(body, (bytes, bytearray)) and body:
         return body.decode('utf-8', errors='replace')
@@ -59,19 +69,35 @@ def extract_response_text(resp) -> str:
 
 
 def normalize_title_key(text: str) -> str:
-    """Produce normalized alphanumeric lowercase key for resilient matching."""
+    """Tao khoa so sanh chi gom chu thuong va so tu ten tap chi.
+
+    Args:
+        text (str): Ten tap chi hoac chuoi tieu de tho.
+
+    Returns:
+        str: Chuoi chi gom [a-z0-9] phuc vu tra cuu khong dau cach.
+    """
     cleaned = clean_text(text).lower()
+    # Loai bo khoang trang, dau cau va ky tu dac biet
     return re.sub(r'[^a-z0-9]', '', cleaned)
 
 
 class OpenAlexSource:
-    """Adapter for querying OpenAlex bibliographic database via batch ISSN filters."""
+    """Bo chuyen doi truy van co so du lieu OpenAlex theo lo ma ISSN."""
 
     @staticmethod
     def _extract_topics_and_subjects(
         item: dict
     ) -> tuple[list[str], list[str]]:
-        """Extract topic keywords (max 12) and subject areas (max 4)."""
+        """Trich xuat tu khoa chu de (toi da 12) va linh vuc (toi da 4).
+
+        Args:
+            item (dict): Mot phan tu source trong ket qua OpenAlex.
+
+        Returns:
+            tuple[list[str], list[str]]: Bo doi (topics_keywords,
+                subject_areas) da loai bo trung lap.
+        """
         topics = item.get('topics') or []
         x_concepts = item.get('x_concepts') or []
 
@@ -79,6 +105,7 @@ class OpenAlexSource:
         subfields = []
         fields = []
 
+        # Duyet danh sach topics de lay chu de, nhanh nho va linh vuc
         for topic in topics:
             if not isinstance(topic, dict):
                 continue
@@ -96,6 +123,7 @@ class OpenAlexSource:
                 if f_name:
                     fields.append(f_name)
 
+        # Lay them khai niem tu x_concepts lam nguon bo sung / du phong
         concept_names = [
             clean_text(c.get('display_name'))
             for c in x_concepts
@@ -104,6 +132,7 @@ class OpenAlexSource:
 
         topics_keywords = unique_string_list(topic_names + concept_names)[:12]
         subject_areas = unique_string_list(subfields + fields)[:4]
+        # Neu khong co subfield/field thi dung x_concepts thay the
         if not subject_areas and concept_names:
             subject_areas = unique_string_list(concept_names)[:4]
 
@@ -116,7 +145,18 @@ class OpenAlexSource:
         subject_areas: list[str],
         topics_keywords: list[str]
     ) -> str | None:
-        """Synthesize concise truthful scope from OpenAlex metadata."""
+        """Tong hop doan mo ta pham vi ngan gon tu metadata OpenAlex.
+
+        Args:
+            display_name (str): Ten hien thi cua tap chi.
+            host_org (str): Ten nha xuat ban hoac co quan chu quan.
+            subject_areas (list[str]): Danh sach linh vuc chinh.
+            topics_keywords (list[str]): Danh sach tu khoa nghien cuu.
+
+        Returns:
+            str | None: Cau mo ta scope chuan hoa, hoac None neu thieu.
+        """
+        # Khong tu suy dien scope neu khong co ca linh vuc lan tu khoa
         if not subject_areas and not topics_keywords:
             return None
 
@@ -129,6 +169,7 @@ class OpenAlexSource:
         areas_part = ", ".join(subject_areas[:3])
         topics_part = ", ".join(topics_keywords[:5])
 
+        # Ghep cau mo ta tuy theo du lieu linh vuc va chu de hien co
         if areas_part and topics_part:
             sentence = (
                 f"{prefix}, covering {areas_part} with research topics "
@@ -143,18 +184,33 @@ class OpenAlexSource:
 
     @staticmethod
     def build_batch_url(issn_chunk: list[str]) -> str:
-        """Construct batch URL for up to 50-100 ISSNs joined with '|'."""
+        """Tao URL truy van OpenAlex theo lo ISSN noi bang ky tu '|'.
+
+        Args:
+            issn_chunk (list[str]): Danh sach ma ISSN trong mot lo.
+
+        Returns:
+            str: URL API OpenAlex da ma hoa query, hoac chuoi rong.
+        """
         valid_issns = [i for i in issn_chunk if i]
         if not valid_issns:
             return ""
+        # OpenAlex ho tro loc nhieu ISSN bang toan tu OR '|'
         filter_str = f"issn:{'|'.join(valid_issns)}"
         return f"{OPENALEX_BASE}?filter={quote(filter_str)}&per-page=100"
 
     @staticmethod
     def parse_response(data: dict) -> dict[str, dict]:
-        """
-        Parse OpenAlex JSON payload into a dictionary keyed by ISSN.
-        Maps 2yr_mean_citedness to citescore, h_index, homepage, and topics.
+        """Phan tich JSON phan hoi OpenAlex thanh dict theo ma ISSN.
+
+        Anh xa 2yr_mean_citedness sang citescore, h_index, trang chu va
+        cac tu khoa chu de.
+
+        Args:
+            data (dict): Payload JSON tra ve tu OpenAlex /sources.
+
+        Returns:
+            dict[str, dict]: Tu dien anh xa ISSN -> thong tin chi so.
         """
         results = {}
         items = data.get('results', [])
@@ -162,6 +218,7 @@ class OpenAlexSource:
             issn_list = item.get('issn') or []
             stats = item.get('summary_stats') or {}
 
+            # OpenAlex dung 2yr_mean_citedness lam gia tri CiteScore
             citescore = safe_float(
                 stats.get('2yr_mean_citedness'), default=0.0, digits=2
             )
@@ -177,7 +234,7 @@ class OpenAlexSource:
                 display_name, host_org, subject_areas, topics_keywords
             )
 
-            # Extract concepts/topics display_name for scope_keywords (top 8) and subject_area (top 3)
+            # Lay toi da 8 tu khoa va 3 linh vuc tu x_concepts/topics
             x_concepts = item.get('x_concepts') or []
             concept_names = [
                 clean_text(c.get('display_name'))
@@ -204,6 +261,7 @@ class OpenAlexSource:
                 'scope': scope,
             }
 
+            # Gan cung thong tin cho moi ISSN/eISSN cua tap chi nay
             for raw_issn in issn_list:
                 norm_issn = normalize_issn(raw_issn)
                 if norm_issn:
@@ -213,9 +271,18 @@ class OpenAlexSource:
 
     @staticmethod
     def discover_new_journals(spider, existing_journals: list[dict], max_to_add: int = 15) -> list[dict]:
-        """
-        Actively discover high-impact Computer Science & Web Technology journals from OpenAlex.
-        Allocates invariant JOUR-xxxx IDs, recovers gaps, and verifies schema conformity.
+        """Tim kiem tap chi moi uy tin tren OpenAlex va cap ma ID.
+
+        Tu dong lap day cac khoang trong ID JOUR-xxxx bi thieu truoc khi
+        cap tang dan, dong thoi chong trung theo ten va ISSN.
+
+        Args:
+            spider (any): Doi tuong co phuong thuc fetch(url, timeout).
+            existing_journals (list[dict]): Danh sach tap chi hien co.
+            max_to_add (int): So tap chi moi toi da duoc phep them.
+
+        Returns:
+            list[dict]: Danh sach tap chi moi da qua kiem dinh schema.
         """
         existing_issns = set()
         for j in existing_journals:
@@ -225,6 +292,7 @@ class OpenAlexSource:
                 existing_issns.add(j['eissn'])
 
         existing_names = {clean_text(j.get('name')).lower() for j in existing_journals if j.get('name')}
+        # Thu thap so thu tu ID JOUR-xxxx da dung de tim khoang trong
         used_ids = {int(m.group(1)) for j in existing_journals if (m := re.match(r'JOUR-(\d+)', j.get('id', '')))}
         gap_ids = sorted(set(range(1, max(used_ids) + 1)) - used_ids) if used_ids else []
 
@@ -252,11 +320,11 @@ class OpenAlexSource:
                     if not cand_name_norm:
                         continue
 
-                    # Check if already present by name or ISSN (absolute deduplication)
+                    # Chong trung theo ten chuan hoa hoac bat ky ISSN
                     if cand_name_norm in existing_names or any(i in existing_issns for i in norm_issns):
                         continue
 
-                    # Filter low activity / discontinued
+                    # Loai bo tap chi it bai bao hoac hoat dong qua thap
                     works_count = safe_int(item.get('works_count'), 0)
                     if works_count < 100:
                         continue
@@ -264,9 +332,10 @@ class OpenAlexSource:
                     stats = item.get('summary_stats') or {}
                     citescore = safe_float(stats.get('2yr_mean_citedness'), default=0.0, digits=2)
                     h_index = safe_int(stats.get('h_index'), default=0)
+                    # Uoc luong SJR tu CiteScore de xep hang khi thieu
                     sjr = round(citescore * 0.18, 3)
 
-                    # ID allocation: recover gap or expand sequential
+                    # Cap phat ID: uu tien lap khoang trong truoc
                     if gap_ids:
                         assigned_id_num = gap_ids.pop(0)
                     else:
@@ -313,6 +382,7 @@ class OpenAlexSource:
                     }
 
                     try:
+                        # Kiem tra ung vien qua bo chuan hoa truoc
                         validated = normalize_journal(candidate, fallback_index=assigned_id_num)
                         discovered.append(validated)
                         existing_names.add(cand_name_norm)
@@ -329,15 +399,21 @@ class OpenAlexSource:
 
     @staticmethod
     def filter_inactive_journals(journals: list[dict], openalex_metrics: dict[str, dict]) -> tuple[list[dict], list[dict]]:
-        """
-        Identify and filter out defunct or discontinued journals based on bibliographic activity.
-        Returns: (active_journals, inactive_journals)
+        """Phan tach tap chi con hoat dong va tap chi da ngung xuat ban.
+
+        Args:
+            journals (list[dict]): Danh sach tap chi dau vao.
+            openalex_metrics (dict[str, dict]): Chi so theo ISSN.
+
+        Returns:
+            tuple[list[dict], list[dict]]: Bo doi (tap chi hoat dong,
+                tap chi da ngung hoat dong).
         """
         active, inactive = [], []
         for j in journals:
             issn = j.get('issn') or j.get('eissn')
             metric = openalex_metrics.get(issn) if issn else None
-            # If explicit signal from OpenAlex that works_count is 0 or inactive
+            # Chi loai khi OpenAlex bao ro trang thai is_active la False
             if metric and metric.get('is_active') is False:
                 inactive.append(j)
             else:
@@ -346,18 +422,26 @@ class OpenAlexSource:
 
 
 class SpecialIssueSource:
-    """Extractor for Call-for-Papers Special Issues from academic feeds and HTML pages."""
+    """Bo trich xuat Special Issue CFP tu cac trang HTML nhu WikiCFP."""
 
     @staticmethod
     def extract_from_html(html_text: str, base_url: str = "http://www.wikicfp.com", min_date: str = "2026-01-01") -> list[dict]:
-        """
-        Parse Special Issues from WikiCFP search results or publisher CFP listings.
-        Extracts title, journal name, deadline, and source link.
+        """Phan tich HTML ket qua WikiCFP de lay Special Issues.
+
+        Trich xuat tieu de, ten tap chi muc tieu, han nop va duong dan.
+
+        Args:
+            html_text (str): Ma nguon HTML cua trang danh sach CFP.
+            base_url (str): URL goc de ghep duong dan tuong doi.
+            min_date (str): Moc ngay toi thieu YYYY-MM-DD de loc han cu.
+
+        Returns:
+            list[dict]: Danh sach cac ung vien Special Issue hop le.
         """
         soup = BeautifulSoup(html_text, 'html.parser')
         issues = []
 
-        # Find rows containing CFP entries (WikiCFP format)
+        # Duyet tung cap dong (row1: tieu de, row2: dia diem/han nop)
         tables = soup.find_all('table')
         for table in tables:
             rows = table.find_all('tr')
@@ -376,16 +460,16 @@ class SpecialIssueSource:
                         title = clean_text(link_tag.get_text())
                         subtitle = clean_text(cells1[1].get_text())
 
-                        # Identify if this is a Special Issue
+                        # Nhan dien muc Special Issue hay Thematic Issue
                         combined_text = f"{title} {subtitle}".lower()
                         if 'special issue' in combined_text or 'thematic issue' in combined_text:
-                            # Try extracting deadline date in cell 2 or 3
+                            # Tim ngay han nop trong cac o cua dong 2
                             date_match = None
                             for cell in cells2:
                                 text = cell.get_text()
                                 match = re.search(r'\b(202[6-9]|203[0-9])[-/](\d{1,2})[-/](\d{1,2})\b', text)
                                 if not match:
-                                    # Format: Jan 15, 2026 or 15-Jan-2026
+                                    # Ho tro dang ngay '15 Jan 2026'
                                     match = re.search(r'\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(202[6-9])\b', text, re.I)
                                     if match:
                                         day, month_str, year = match.groups()
@@ -399,7 +483,7 @@ class SpecialIssueSource:
                                     date_match = f"{y}-{int(m):02d}-{int(d):02d}"
 
                             if date_match and date_match >= min_date:
-                                # Determine target journal name candidate
+                                # Tach ten tap chi truoc cum tu khoa
                                 journal_candidate = subtitle
                                 if 'special issue on' in subtitle.lower():
                                     parts = re.split(r'special issue on', subtitle, flags=re.I)
@@ -418,12 +502,19 @@ class SpecialIssueSource:
 
     @staticmethod
     def match_to_journals(journals: list[dict], special_issues: list[dict]) -> int:
+        """Doi khop Special Issues vao danh sach tap chi va gan han nop.
+
+        Bo sung cac han nop hop le vao truong submission_deadlines cua
+        tap chi tuong ung va tranh them trung lap.
+
+        Args:
+            journals (list[dict]): Danh sach tap chi muc tieu.
+            special_issues (list[dict]): Danh sach Special Issue.
+
+        Returns:
+            int: Tong so Special Issue duoc gan thanh cong.
         """
-        Match detected Special Issues to journals by normalized name or ISSN.
-        Appends valid Special Issue deadlines directly into journal['submission_deadlines'].
-        Returns total number of matched issues.
-        """
-        # Build index for fast lookup
+        # Xay dung chi muc tra cuu nhanh theo ten chuan hoa va ISSN
         index_by_name = {}
         index_by_issn = {}
 
@@ -444,10 +535,11 @@ class SpecialIssueSource:
             cand = issue.get('journal_candidate', '')
             norm_cand = normalize_title_key(cand)
 
+            # Uu tien khop theo khoa ten, sau do khop chuoi con
             if norm_cand in index_by_name:
                 target_journal = index_by_name[norm_cand][0]
             else:
-                # Substring fuzzy match
+                # Chi khop chuoi con khi do dai tu khoa >= 8 ky tu
                 for name_key, j_list in index_by_name.items():
                     if len(norm_cand) >= 8 and (norm_cand in name_key or name_key in norm_cand):
                         target_journal = j_list[0]
@@ -463,7 +555,7 @@ class SpecialIssueSource:
 
                 if deadline_entry:
                     deadlines = target_journal.setdefault('submission_deadlines', [])
-                    # Deduplicate by deadline date and comment
+                    # Chong trung lap theo cap (ngay han nop, comment)
                     if not any(d['deadline_dates']['deadline'] == deadline_entry['deadline_dates']['deadline']
                                and d['comment'] == deadline_entry['comment'] for d in deadlines):
                         deadlines.append(deadline_entry)
@@ -473,19 +565,29 @@ class SpecialIssueSource:
 
 
 class SCImagoSource:
-    """Adapter for SCImago Journal & Country Rank CSV catalog and detail scopes."""
+    """Bo chuyen doi danh muc CSV SCImago SJR va Scope chi tiet."""
 
     @staticmethod
     def _parse_categories(raw_categories: str, raw_areas: str) -> list[str]:
-        """Parse SCImago Categories/Areas into clean subject area names."""
+        """Tach chuoi Categories/Areas thanh danh sach linh vuc sach.
+
+        Args:
+            raw_categories (str): Chuoi Categories phan tach bang ';'.
+            raw_areas (str): Chuoi Areas du phong khi Categories rong.
+
+        Returns:
+            list[str]: Danh sach ten linh vuc sach da bo nhan (Q1-Q4).
+        """
         parsed = []
         if raw_categories:
             for part in raw_categories.split(';'):
+                # Xoa nhan quartile nhu '(Q1)' o cuoi moi ten nganh
                 cleaned = re.sub(
                     r'\s*\(Q[1-4]\)\s*$', '', clean_text(part), flags=re.I
                 )
                 if cleaned:
                     parsed.append(cleaned)
+        # Dung cot Areas neu cot Categories khong co du lieu
         if not parsed and raw_areas:
             for part in raw_areas.split(';'):
                 cleaned = clean_text(part)
@@ -495,7 +597,15 @@ class SCImagoSource:
 
     @staticmethod
     def _parse_issns(raw_issn: str) -> list[str]:
-        """Split and normalize comma/semicolon/space separated ISSNs."""
+        """Tach va chuan hoa nhieu ma ISSN trong mot o CSV cua SCImago.
+
+        Args:
+            raw_issn (str): Chuoi chua mot hoac nhieu ISSN cach nhau boi
+                dau phay, cham phay hoac khoang trang.
+
+        Returns:
+            list[str]: Danh sach ISSN hop le da chuan hoa va duy nhat.
+        """
         if not raw_issn:
             return []
         tokens = re.split(r'[,;\s]+', raw_issn)
@@ -508,9 +618,16 @@ class SCImagoSource:
 
     @staticmethod
     def fetch_sjr_catalog(spider) -> list[dict]:
-        """
-        Fetch SCImago official semicolon-delimited CSV catalog and parse rows.
-        Handles European decimal commas (e.g. '2,85' -> 2.85) and multi-ISSNs.
+        """Tai va phan tich danh muc CSV phan tach ';' tu SCImago.
+
+        Xu ly dau phay thap phan kieu chau Au (vi du '2,85' -> 2.85) va
+        cot chua nhieu ISSN.
+
+        Args:
+            spider (any): Doi tuong spider ho tro phuong thuc fetch().
+
+        Returns:
+            list[dict]: Danh sach ban ghi SJR da phan tich tu CSV.
         """
         resp = spider.fetch(SJR_CSV_URL, timeout=30)
         csv_text = extract_response_text(resp)
@@ -522,6 +639,7 @@ class SCImagoSource:
         if not header:
             return []
 
+        # Anh xa ten cot chu thuong -> chi so (giu cot dau neu trung)
         col_idx = {}
         for idx, col_name in enumerate(header):
             key = clean_text(col_name).lower()
@@ -529,6 +647,15 @@ class SCImagoSource:
                 col_idx[key] = idx
 
         def get_col(row: list[str], name: str) -> str:
+            """Doc gia tri o theo ten cot an toan khi dong bi thieu cot.
+
+            Args:
+                row (list[str]): Mot dong du lieu da tach tu CSV.
+                name (str): Ten cot chu thuong can lay gia tri.
+
+            Returns:
+                str: Gia tri chuoi tai cot tuong ung, hoac chuoi rong.
+            """
             idx = col_idx.get(name)
             if idx is None or idx >= len(row):
                 return ''
@@ -585,10 +712,19 @@ class SCImagoSource:
         sjr_rows: list[dict],
         sjr_year: int = 2025
     ) -> dict[str, str]:
-        """
-        Match SJR rows to journals by ISSN/eISSN first, then unique title.
-        Updates sjr, sjr_year, scopus_rank, h_index, publisher, subject_area.
-        Returns mapping {journal_id: sjr_source_id}.
+        """Doi khop danh muc SJR vao danh sach tap chi theo ISSN va ten.
+
+        Uu tien khop theo ISSN/eISSN truoc, sau do khop ten duy nhat.
+        Cap nhat sjr, sjr_year, scopus_rank, h_index, publisher,
+        subject_area truc tiep tren tung tap chi.
+
+        Args:
+            journals (list[dict]): Danh sach tap chi can bo sung chi so.
+            sjr_rows (list[dict]): Danh sach dong du lieu CSV SCImago.
+            sjr_year (int): Nam cong bo chi so SJR ap dung cho ban ghi.
+
+        Returns:
+            dict[str, str]: Ban do anh xa {journal_id: sjr_source_id}.
         """
         issn_index: dict[str, dict] = {}
         title_index: dict[str, list[dict]] = {}
@@ -596,6 +732,7 @@ class SCImagoSource:
         for row in sjr_rows:
             is_journal = (row.get('type') in ('', 'journal'))
             for issn in row.get('issns', []):
+                # Uu tien loai journal neu trung ISSN voi book series
                 if issn not in issn_index or is_journal:
                     issn_index[issn] = row
             t_key = normalize_title_key(row.get('title', ''))
@@ -606,12 +743,14 @@ class SCImagoSource:
 
         for journal in journals:
             matched_row = None
+            # Buoc 1: Thu doi khop chinh xac qua ISSN hoac eISSN
             for field in ('issn', 'eissn'):
                 val = normalize_issn(journal.get(field))
                 if val and val in issn_index:
                     matched_row = issn_index[val]
                     break
 
+            # Buoc 2: Neu chua khop, chi khop theo ten khi la duy nhat
             if matched_row is None:
                 t_key = normalize_title_key(journal.get('name', ''))
                 candidates = title_index.get(t_key, [])
@@ -632,6 +771,7 @@ class SCImagoSource:
             if matched_row.get('h_index', 0) > 0:
                 journal['h_index'] = matched_row['h_index']
 
+            # Chi cap nhat NXB khi du lieu hien tai con trong/mac dinh
             pub = matched_row.get('publisher')
             current_pub = clean_text(journal.get('publisher'))
             if pub and (not current_pub or current_pub == 'Unknown Publisher'):
@@ -660,7 +800,14 @@ class SCImagoSource:
 
     @staticmethod
     def _is_cloudflare_challenge(html_text: str) -> bool:
-        """Detect Cloudflare / bot-verification interstitial pages."""
+        """Phat hien trang chan xac minh bot cua Cloudflare.
+
+        Args:
+            html_text (str): Noi dung HTML nhan duoc tu trang chi tiet.
+
+        Returns:
+            bool: True neu phat hien dau hieu chan bot Cloudflare.
+        """
         lower = (html_text or '').lower()
         markers = (
             'cf-browser-verification',
@@ -672,20 +819,28 @@ class SCImagoSource:
 
     @staticmethod
     def extract_scope_from_detail_html(html_text: str) -> str | None:
-        """
-        Extract journal Scope paragraph from SCImago detail HTML page.
-        Strips navigation/comment/advertisement elements cleanly.
+        """Trich xuat doan van Scope tu trang chi tiet tap chi SCImago.
+
+        Loai bo cac the script, form, nut binh luan va quang cao.
+
+        Args:
+            html_text (str): Ma HTML trang chi tiet journalsearch.php.
+
+        Returns:
+            str | None: Chuoi Scope da lam sach, hoac None neu thieu.
         """
         if not html_text or SCImagoSource._is_cloudflare_challenge(html_text):
             return None
 
         soup = BeautifulSoup(html_text, 'html.parser')
+        # Xoa bo cac the nhieu khong chua noi dung mo ta hoc thuat
         for tag in soup.find_all(['script', 'style', 'noscript', 'form', 'button']):
             tag.decompose()
 
         target_container = None
         heading_to_remove = None
 
+        # Tim tieu de 'Scope' de xac dinh khoi cha chua noi dung mo ta
         for heading in soup.find_all(['h1', 'h2', 'h3', 'h4']):
             h_text = clean_text(heading.get_text()).lower()
             if h_text == 'scope' or h_text.startswith('scope:'):
@@ -699,6 +854,7 @@ class SCImagoSource:
         if heading_to_remove is not None:
             heading_to_remove.decompose()
 
+        # Loai bo nut keu goi binh luan gan trong khoi Scope cua SCImago
         for anchor in target_container.find_all('a'):
             a_text = clean_text(anchor.get_text()).lower()
             classes = anchor.get('class') or []
@@ -713,6 +869,7 @@ class SCImagoSource:
             flags=re.I
         )
         raw_scope = clean_text(raw_scope)
+        # Bo qua neu doan van qua ngan (khong phai mo ta hop le)
         if len(raw_scope) < 20:
             return None
         return normalize_scope(raw_scope)
@@ -725,12 +882,25 @@ class SCImagoSource:
         cache_path: Path | str,
         limit: int = 30
     ) -> dict:
-        """
-        Incrementally crawl SCImago detail pages for journals lacking SJR Scope.
-        Stores results in cache_path and handles HTTP 403/Cloudflare gracefully.
+        """Crawl tang dan Scope tu trang chi tiet SCImago va luu cache.
+
+        Ap dung ngay du lieu da cache truoc, sau do crawl them toi da
+        `limit` tap chi chua co trong cache va dung an toan khi gap
+        HTTP 403/429 hoac Cloudflare.
+
+        Args:
+            spider (any): Doi tuong spider dung de goi trang chi tiet.
+            journals (list[dict]): Danh sach tap chi can bo sung Scope.
+            sjr_id_map (dict[str, str]): Anh xa {journal_id: source_id}.
+            cache_path (Path | str): Duong dan file JSON cache Scope.
+            limit (int): So luong trang chi tiet toi da crawl moi lan.
+
+        Returns:
+            dict: Thong ke cached_applied, newly_fetched, blocked.
         """
         cache_file = Path(cache_path)
         cache: dict[str, dict] = {}
+        # Nap cache Scope tu cac lan chay truoc neu file ton tai
         if cache_file.exists():
             try:
                 loaded = json.loads(cache_file.read_text(encoding='utf-8'))
@@ -746,7 +916,7 @@ class SCImagoSource:
             'errors': 0,
         }
 
-        # 1. Apply previously cached SJR scopes immediately
+        # 1. Ap dung ngay cac Scope SJR da co trong cache
         for journal in journals:
             sid = sjr_id_map.get(journal.get('id', ''))
             if not sid or sid not in cache:
@@ -763,7 +933,7 @@ class SCImagoSource:
         if limit <= 0:
             return stats
 
-        # 2. Fetch uncached SJR scopes up to limit
+        # 2. Crawl them cac tap chi chua co trong cache (theo limit)
         attempts = 0
         for journal in journals:
             if attempts >= limit:
@@ -777,6 +947,7 @@ class SCImagoSource:
             try:
                 resp = spider.fetch(url, timeout=15)
                 html_text = extract_response_text(resp)
+                # Dung ngay khi gap trang kiem tra bot Cloudflare
                 if SCImagoSource._is_cloudflare_challenge(html_text):
                     logger.warning(
                         f"Cloudflare challenge encountered at SJR sid={sid}; "
@@ -795,12 +966,14 @@ class SCImagoSource:
                     cache[sid] = {'scope': scope_text, 'updated_at': now_iso}
                     stats['newly_fetched'] += 1
                 else:
+                    # Danh dau da thu crawl de khong lap lai o lan sau
                     cache[sid] = {'scope': None, 'updated_at': now_iso}
             except SpiderError as exc:
                 logger.warning(
                     f"SJR detail fetch blocked/failed for sid={sid}: {exc}"
                 )
                 stats['errors'] += 1
+                # Ngung ngay khi bi HTTP 403 hoac 429 de bao toan IP
                 if '403' in str(exc) or '429' in str(exc):
                     stats['blocked'] = True
                     break
@@ -810,7 +983,7 @@ class SCImagoSource:
                 )
                 stats['errors'] += 1
 
-        # 3. Persist updated cache safely
+        # 3. Luu an toan cache da cap nhat xuong dia
         try:
             cache_file.parent.mkdir(parents=True, exist_ok=True)
             cache_file.write_text(

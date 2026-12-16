@@ -6,9 +6,15 @@
  * =============================================================
  */
 
+/**
+ * Khối tự thực thi (IIFE) chèn CSS nội tuyến cho các Custom Elements ngay khi script được nạp.
+ * Mục đích: giữ chỗ chiều cao tối thiểu trước khi thẻ được định nghĩa nhằm triệt tiêu CLS.
+ * @returns {void}
+ */
 (function () {
-  // Đảm bảo kiểu hiển thị block cho Custom Elements nhằm triệt tiêu CLS (Zero Layout Shift)
+  // Chỉ thực thi trong môi trường trình duyệt và tránh chèn trùng thẻ <style>
   if (typeof document !== "undefined" && !document.getElementById("app-components-style")) {
+    // Tạo thẻ <style> đặt chiều cao dự phòng cho <app-header> và <app-footer> trước khi nâng cấp
     const style = document.createElement("style");
     style.id = "app-components-style";
     style.textContent = `
@@ -16,6 +22,7 @@
       app-header:not(:defined) { min-height: var(--header-height, 70px); }
       app-footer:not(:defined) { min-height: 380px; }
     `;
+    // Gắn vào <head> để trình duyệt áp dụng ngay từ bước render đầu tiên
     document.head.appendChild(style);
   }
 })();
@@ -25,34 +32,61 @@ const BaseElement = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /**
  * Custom Element: <app-header active="...">
- * Tái sử dụng Header mô hình bánh xe (Wheel Navigation Hub) trên toàn bộ trang
+ * Tái sử dụng Header mô hình bánh xe (Wheel Navigation Hub) trên toàn bộ trang.
  */
 class AppHeader extends BaseElement {
+  /**
+   * Khai báo danh sách thuộc tính HTML mà Custom Element cần theo dõi sự thay đổi.
+   * @returns {string[]} Mảng tên các thuộc tính được quan sát
+   */
   static get observedAttributes() {
     return ["active"];
   }
 
+  /**
+   * Lifecycle callback của Web Component khi phần tử được gắn vào DOM.
+   * Tiến hành render cấu trúc HTML của thanh Header.
+   * @returns {void}
+   */
   connectedCallback() {
+    // Gọi render có cơ chế idempotent để không vẽ lại nhiều lần
     this.render();
   }
 
+  /**
+   * Lifecycle callback được gọi khi thuộc tính quan sát (active) thay đổi giá trị.
+   * @param {string} name Tên thuộc tính vừa thay đổi
+   * @param {string|null} oldValue Giá trị cũ trước khi đổi
+   * @param {string|null} newValue Giá trị mới được cập nhật
+   * @returns {void}
+   */
   attributeChangedCallback(name, oldValue, newValue) {
+    // Chỉ cập nhật trạng thái active khi giá trị thực sự đổi và component đã render xong
     if (name === "active" && oldValue !== newValue && this.rendered) {
       this.updateActiveNav(newValue);
     }
   }
 
+  /**
+   * Cập nhật lớp CSS "active" và thuộc tính aria-current="page" cho liên kết điều hướng phù hợp.
+   * @param {string|null} active Khóa trang hoặc tên tệp cần đánh dấu đang kích hoạt
+   * @returns {void}
+   */
   updateActiveNav(active) {
+    // Chuẩn hóa chuỗi khóa active về chữ thường và bỏ khoảng trắng thừa
     const normalized = (active || "").toLowerCase().trim();
     const navLinks = this.querySelectorAll(".wheel-nav a");
     navLinks.forEach((link) => {
+      // Đọc khóa điều hướng và đường dẫn đích để đối chiếu với trạng thái active
       const pageKey = link.getAttribute("data-nav-key");
       const href = (link.getAttribute("href") || "").toLowerCase();
+      // Khớp theo data-nav-key, href hoặc quy ước "home" tương ứng index.html
       const isActive =
         normalized &&
         (normalized === pageKey ||
           normalized === href ||
           (normalized === "home" && href === "index.html"));
+      // Bật/tắt class active và thuộc tính a11y aria-current tương ứng
       if (isActive) {
         link.classList.add("active");
         link.setAttribute("aria-current", "page");
@@ -63,11 +97,19 @@ class AppHeader extends BaseElement {
     });
   }
 
+  /**
+   * Render toàn bộ cấu trúc Light DOM của thanh Header, Menu bánh xe, Drawer mobile và các nút hành động.
+   * Sử dụng cờ `this.rendered` để đảm bảo chỉ render một lần duy nhất.
+   * @returns {void}
+   */
   render() {
+    // Guard tránh render lặp nếu connectedCallback kích hoạt lại
     if (this.rendered) return;
     this.rendered = true;
 
+    // Xác định trang đang active từ attribute của <app-header>
     const active = (this.getAttribute("active") || "").toLowerCase().trim();
+    // Danh sách các trang vệ tinh trong mô hình điều hướng bánh xe (Wheel Model)
     const navItems = [
       { key: "home", href: "index.html", text: "Trang Chủ" },
       { key: "about", href: "about.html", text: "Giới Thiệu" },
@@ -77,6 +119,7 @@ class AppHeader extends BaseElement {
       { key: "contact", href: "contact.html", text: "Liên Hệ" }
     ];
 
+    // Sinh chuỗi HTML các thẻ <li><a> và gắn sẵn trạng thái active nếu khớp trang hiện tại
     const navLinksHtml = navItems
       .map((item) => {
         const isActive =
@@ -88,6 +131,7 @@ class AppHeader extends BaseElement {
       })
       .join("\n");
 
+    // Gán trực tiếp HTML vào Light DOM để kế thừa CSS toàn cục của ứng dụng
     this.innerHTML = `
   <header class="site-header" role="banner">
     <div class="container">
@@ -183,13 +227,20 @@ ${navLinksHtml}
 
 /**
  * Custom Element: <app-footer>
- * Tái sử dụng Footer đa cột học thuật và các Modals hệ thống
+ * Tái sử dụng Footer đa cột học thuật và các Modals hệ thống.
  */
 class AppFooter extends BaseElement {
+  /**
+   * Lifecycle callback khi <app-footer> được gắn vào DOM.
+   * Render phần chân trang và tự động chèn Notification Modal / Bookmark Modal nếu chưa tồn tại.
+   * @returns {void}
+   */
   connectedCallback() {
+    // Guard đảm bảo chỉ render 1 lần khi phần tử được gắn vào tài liệu
     if (this.rendered) return;
     this.rendered = true;
 
+    // Khối HTML chân trang 4 cột thông tin học thuật và bản quyền đồ án
     const footerHtml = `
   <footer class="site-footer" role="contentinfo">
     <div class="container">
@@ -335,9 +386,11 @@ class AppFooter extends BaseElement {
     </div>
   </div>`;
 
+    // Kiểm tra xem trang đã có sẵn modal trong DOM chưa để tránh chèn trùng ID
     const hasModals =
       typeof document !== "undefined" &&
       Boolean(document.getElementById("notification-modal-backdrop"));
+    // Kết hợp footerHtml và modalsHtml (nếu chưa có modal) vào Light DOM
     this.innerHTML = footerHtml + (hasModals ? "" : modalsHtml);
   }
 }

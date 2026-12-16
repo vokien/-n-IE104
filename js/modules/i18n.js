@@ -1,7 +1,14 @@
-// js/modules/i18n.js
-// Module chuyển đổi song ngữ VI / EN độc lập (không can thiệp code cũ)
+/**
+ * =============================================================
+ * MODULES/I18N.JS - Bộ Chuyển Đổi Ngôn Ngữ Song Ngữ VI / EN
+ * Module chuyển đổi song ngữ độc lập thông qua từ điển đối sánh
+ * chính xác, biểu thức chính quy và MutationObserver theo dõi DOM
+ * =============================================================
+ */
 
+// Khóa lưu ngôn ngữ người dùng chọn trong localStorage
 const LANG_KEY = "ie104_lang_preference";
+// Danh sách mã ngôn ngữ được hệ thống hỗ trợ
 const SUPPORTED_LANGS = ["vi", "en"];
 
 const EXACT_DICT = {
@@ -596,18 +603,28 @@ const REGEX_DICT = [
   [/^Scopus SJR & CORE 2026 \(([\d.,]+) hội nghị & tạp chí\)$/i, "Scopus SJR & CORE 2026 ($1 venues)"],
     [/^Còn\s+(.+)$/i, "$1 left"],
 ];
+// Bảng tra cứu chuyển toàn bộ khóa EXACT_DICT sang chữ thường để hỗ trợ đối sánh không phân biệt hoa/thường
 const LOWER_DICT = Object.fromEntries(
   Object.entries(EXACT_DICT).map(([k, v]) => [k.toLowerCase(), v])
 );
+// WeakMap lưu nội dung văn bản gốc (tiếng Việt) của từng Text node để khôi phục khi quay về "vi"
 const originalTextMap = new WeakMap();
+// WeakMap lưu giá trị gốc của các thuộc tính HTML có thể dịch trên từng phần tử
 const originalAttrMap = new WeakMap();
+// Danh sách tên thuộc tính HTML cần áp dụng dịch song ngữ
 const ATTRS_TO_TRANSLATE = ["placeholder", "title", "aria-label"];
 
+// Trạng thái ngôn ngữ hiện hành, tiêu đề trang gốc, cờ khóa vòng lặp observer và thực thể MutationObserver
 let currentLang = getSavedLang();
 let originalTitle = document.title;
 let isApplying = false;
 let observer = null;
 
+/**
+ * Đọc mã ngôn ngữ đã lưu từ localStorage (mặc định trả về "vi" nếu chưa có hoặc không hợp lệ).
+ *
+ * @returns {"vi"|"en"} Mã ngôn ngữ hợp lệ đang được lưu
+ */
 function getSavedLang() {
   try {
     const saved = localStorage.getItem(LANG_KEY);
@@ -617,6 +634,12 @@ function getSavedLang() {
   }
 }
 
+/**
+ * Lưu lựa chọn ngôn ngữ hiện tại vào localStorage.
+ *
+ * @param {"vi"|"en"} lang - Mã ngôn ngữ cần ghi nhớ
+ * @returns {void}
+ */
 function saveLang(lang) {
   try {
     localStorage.setItem(LANG_KEY, lang);
@@ -625,11 +648,21 @@ function saveLang(lang) {
   }
 }
 
+/**
+ * Dịch một chuỗi tiếng Việt sang tiếng Anh theo thứ tự ưu tiên:
+ * xử lý ngữ cảnh đặc biệt -> tra EXACT_DICT -> tra LOWER_DICT -> khớp REGEX_DICT.
+ *
+ * @param {string} raw - Chuỗi văn bản thô cần dịch
+ * @param {Element|null} [parentEl=null] - Phần tử cha trực tiếp dùng để nhận diện ngữ cảnh nút bấm
+ * @returns {string} Chuỗi đã dịch sang tiếng Anh hoặc chuỗi gốc nếu không khớp từ điển
+ */
 function translateString(raw, parentEl = null) {
+  // Chuẩn hóa khoảng trắng liên tiếp về 1 dấu cách trước khi tra từ điển
   const normalized = raw.replace(/\s+/g, " ").trim();
   if (!normalized) return raw;
 
   const lower = normalized.toLowerCase();
+  // Chỉ dịch từ đơn "Lưu" thành "Save" khi nằm trong nút hành động/bookmark để tránh dịch nhầm ngữ cảnh khác
   if (lower === "lưu") {
     if (parentEl && parentEl.closest("button, .btn, .directory-button, .bookmark-btn")) {
       return "Save";
@@ -637,12 +670,15 @@ function translateString(raw, parentEl = null) {
     return raw;
   }
 
+  // Bước 1: Tra khớp chính xác (phân biệt hoa/thường)
   if (Object.prototype.hasOwnProperty.call(EXACT_DICT, normalized)) {
     return EXACT_DICT[normalized];
   }
+  // Bước 2: Tra khớp không phân biệt hoa/thường
   if (Object.prototype.hasOwnProperty.call(LOWER_DICT, lower)) {
     return LOWER_DICT[lower];
   }
+  // Bước 3: Thử lần lượt các mẫu biểu thức chính quy cho chuỗi động (chứa số, tên hội nghị, ngày tháng...)
   for (const [pattern, replacement] of REGEX_DICT) {
     if (pattern.test(normalized)) {
       return normalized.replace(pattern, replacement);
@@ -651,27 +687,45 @@ function translateString(raw, parentEl = null) {
   return raw;
 }
 
+/**
+ * Kiểm tra xem một Text node có thuộc vùng không được phép dịch hay không
+ * (như thẻ script/style/code/textarea hoặc nút chuyển ngôn ngữ/giao diện).
+ *
+ * @param {Node} node - Text node cần kiểm tra
+ * @returns {boolean} True nếu cần bỏ qua node này, ngược lại False
+ */
 function shouldSkipNode(node) {
   const parent = node.parentElement;
   if (!parent) return true;
   const tag = parent.tagName;
+  // Tránh làm biến dạng mã nguồn, CSS hoặc nội dung nhập liệu của người dùng
   if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "TEXTAREA" || tag === "CODE" || tag === "PRE") {
     return true;
   }
+  // Các nút chuyển đổi ngôn ngữ và thẻ hành động trong drawer tự quản lý text qua updateLangButtonUI()
   if (parent.closest("#lang-toggle-btn, #drawer-lang-toggle-btn, .action-card-title, .action-card-hint, .action-card-category")) {
     return true;
   }
   return false;
 }
 
+/**
+ * Dịch hoặc khôi phục nội dung cho một Text node đơn lẻ, đồng thời bảo toàn khoảng trắng đầu/cuối gốc.
+ *
+ * @param {Text} node - Text node mục tiêu
+ * @param {"vi"|"en"} lang - Ngôn ngữ đích cần áp dụng
+ * @returns {void}
+ */
 function processTextNode(node, lang) {
   if (shouldSkipNode(node)) return;
 
+  // Ghi nhận chuỗi gốc tiếng Việt ở lần đầu chạm tới node
   if (!originalTextMap.has(node)) {
     originalTextMap.set(node, node.nodeValue);
   }
 
   const orig = originalTextMap.get(node);
+  // Khi chuyển về tiếng Việt, khôi phục nguyên văn giá trị gốc đã lưu
   if (lang === "vi") {
     if (node.nodeValue !== orig) {
       node.nodeValue = orig;
@@ -679,6 +733,7 @@ function processTextNode(node, lang) {
     return;
   }
 
+  // Tách khoảng trắng đầu/cuối để chỉ dịch phần lõi văn bản, giữ nguyên bố cục inline
   const match = orig.match(/^(\s*)([\s\S]*?)(\s*)$/);
   if (!match || !match[2].trim()) return;
 
@@ -691,8 +746,16 @@ function processTextNode(node, lang) {
   }
 }
 
+/**
+ * Dịch hoặc khôi phục các thuộc tính hỗ trợ (placeholder, title, aria-label) trên một phần tử DOM.
+ *
+ * @param {Element} el - Phần tử DOM cần xử lý thuộc tính
+ * @param {"vi"|"en"} lang - Ngôn ngữ đích ("vi" hoặc "en")
+ * @returns {void}
+ */
 function processElementAttrs(el, lang) {
   if (!el || el.nodeType !== 1) return;
+  // Bỏ qua các nút điều khiển theme và ngôn ngữ vì chúng có hàm cập nhật nhãn riêng
   if (
     el.id === "lang-toggle-btn" ||
     el.id === "drawer-lang-toggle-btn" ||
@@ -702,6 +765,7 @@ function processElementAttrs(el, lang) {
     return;
   }
 
+  // Lấy hoặc khởi tạo map lưu giá trị thuộc tính gốc cho phần tử
   let savedAttrs = originalAttrMap.get(el);
   if (!savedAttrs) {
     savedAttrs = {};
@@ -710,6 +774,7 @@ function processElementAttrs(el, lang) {
 
   for (const attr of ATTRS_TO_TRANSLATE) {
     if (!el.hasAttribute(attr)) continue;
+    // Lưu giá trị thuộc tính gốc ở lần quét đầu tiên
     if (!(attr in savedAttrs)) {
       savedAttrs[attr] = el.getAttribute(attr);
     }
@@ -725,14 +790,24 @@ function processElementAttrs(el, lang) {
   }
 }
 
+/**
+ * Duyệt toàn bộ cây con DOM bắt đầu từ `root` để dịch các thuộc tính phần tử
+ * và mọi Text node bên trong bằng `TreeWalker`.
+ *
+ * @param {Node} root - Nút gốc của cây con DOM (Document body, Element hoặc Text node)
+ * @param {"vi"|"en"} lang - Ngôn ngữ đích cần áp dụng
+ * @returns {void}
+ */
 function applyLanguageToSubtree(root, lang) {
   if (!root) return;
 
+  // Trường hợp node thêm mới là Text node trực tiếp
   if (root.nodeType === 3) {
     processTextNode(root, lang);
     return;
   }
 
+  // Với Element node: dịch thuộc tính của chính nó và toàn bộ phần tử con cháu
   if (root.nodeType === 1) {
     processElementAttrs(root, lang);
     const allElements = root.querySelectorAll("*");
@@ -741,6 +816,7 @@ function applyLanguageToSubtree(root, lang) {
     }
   }
 
+  // Dùng TreeWalker chỉ duyệt các Text node bên trong root để tối ưu hiệu năng
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let node;
   while ((node = walker.nextNode())) {
@@ -748,6 +824,11 @@ function applyLanguageToSubtree(root, lang) {
   }
 }
 
+/**
+ * Kích hoạt MutationObserver theo dõi mọi thay đổi DOM bên trong `document.body`.
+ *
+ * @returns {void}
+ */
 function observeBody() {
   if (!observer || !document.body) return;
   observer.observe(document.body, {
@@ -757,11 +838,21 @@ function observeBody() {
   });
 }
 
+/**
+ * Áp dụng toàn diện ngôn ngữ `lang` lên thuộc tính `lang` của tài liệu, tiêu đề trang,
+ * toàn bộ nội dung `document.body` và giao diện các nút chuyển ngôn ngữ;
+ * tạm ngắt MutationObserver trong khi cập nhật để tránh vòng lặp vô hạn.
+ *
+ * @param {"vi"|"en"} lang - Ngôn ngữ cần áp dụng ("vi" hoặc "en")
+ * @returns {void}
+ */
 function applyLanguage(lang) {
+  // Bật cờ khóa và ngắt observer tạm thời để không tự bắt chính các chỉnh sửa của i18n
   isApplying = true;
   if (observer) observer.disconnect();
   try {
     document.documentElement.lang = lang;
+    // Cập nhật tiêu đề tab trình duyệt
     if (lang === "vi") {
       document.title = originalTitle;
     } else {
@@ -769,9 +860,11 @@ function applyLanguage(lang) {
       if (translatedTitle !== originalTitle) document.title = translatedTitle;
     }
 
+    // Dịch toàn bộ nội dung body và đồng bộ nhãn nút chuyển ngôn ngữ
     applyLanguageToSubtree(document.body, lang);
     updateLangButtonUI();
   } finally {
+    // Xóa hàng đợi mutation phát sinh trong lúc áp dụng rồi gắn lại observer
     if (observer) {
       observer.takeRecords();
       observeBody();
@@ -780,8 +873,15 @@ function applyLanguage(lang) {
   }
 }
 
+// Danh sách ID của các nút chuyển đổi ngôn ngữ trên desktop và mobile drawer
 const LANG_BTN_IDS = ["lang-toggle-btn", "drawer-lang-toggle-btn"];
 
+/**
+ * Đảo trạng thái ngôn ngữ giữa "vi" và "en", lưu vào localStorage,
+ * áp dụng lên giao diện và phát sự kiện `languageChanged` cho các module khác lắng nghe.
+ *
+ * @returns {void}
+ */
 function toggleLanguage() {
   currentLang = currentLang === "vi" ? "en" : "vi";
   saveLang(currentLang);
@@ -789,12 +889,19 @@ function toggleLanguage() {
   window.dispatchEvent(new CustomEvent("languageChanged", { detail: { lang: currentLang } }));
 }
 
+/**
+ * Đồng bộ chữ hiển thị, nhãn trợ năng (`aria-label`) và tooltip (`title`)
+ * cho nút chuyển ngôn ngữ trên header desktop và trong mobile drawer.
+ *
+ * @returns {void}
+ */
 function updateLangButtonUI() {
   const isEn = currentLang === "en";
   const codeText = isEn ? "EN" : "VI";
   const ariaText = isEn ? "Switch to Vietnamese" : "Chuyển sang tiếng Anh";
   const titleText = isEn ? "Switch to Vietnamese (VI)" : "Chuyển sang tiếng Anh (EN)";
 
+  // Cập nhật nút chuyển ngôn ngữ trên thanh header desktop
   const desktopBtn = document.getElementById("lang-toggle-btn");
   if (desktopBtn) {
     const label = desktopBtn.querySelector(".lang-code");
@@ -805,6 +912,7 @@ function updateLangButtonUI() {
     desktopBtn.setAttribute("title", titleText);
   }
 
+  // Cập nhật thẻ chuyển ngôn ngữ trong menu trượt (mobile drawer)
   const drawerLangBtn = document.getElementById("drawer-lang-toggle-btn");
   if (drawerLangBtn) {
     const catEl = drawerLangBtn.querySelector(".action-card-category");
@@ -819,12 +927,18 @@ function updateLangButtonUI() {
     drawerLangBtn.setAttribute("title", titleText);
   }
 
+  // Đồng bộ tiêu đề mục THEME / GIAO DIỆN trong drawer
   const themeCatEl = document.querySelector(".drawer-theme-card .action-card-category");
   if (themeCatEl) {
     themeCatEl.textContent = isEn ? "THEME" : "GIAO DIỆN";
   }
 }
 
+/**
+ * Gắn sự kiện click cho nút chuyển ngôn ngữ trong mobile drawer (chống gắn trùng bằng data-i18n-bound).
+ *
+ * @returns {void}
+ */
 function bindDrawerLangButton() {
   const drawerBtn = document.getElementById("drawer-lang-toggle-btn");
   if (!drawerBtn || drawerBtn.dataset.i18nBound === "true") return;
@@ -832,14 +946,22 @@ function bindDrawerLangButton() {
   drawerBtn.dataset.i18nBound = "true";
 }
 
+/**
+ * Đảm bảo nút chuyển ngôn ngữ tồn tại trên thanh hành động header (tự tạo và chèn trước nút theme nếu chưa có)
+ * và gắn sự kiện tương tác cho cả desktop lẫn mobile drawer.
+ *
+ * @returns {void}
+ */
 function ensureLangButton() {
   bindDrawerLangButton();
 
+  // Nếu trang đã dựng sẵn nút #lang-toggle-btn trong HTML thì chỉ cập nhật UI
   if (document.getElementById("lang-toggle-btn")) {
     updateLangButtonUI();
     return;
   }
 
+  // Tìm nút đổi giao diện (theme) làm điểm neo chèn nút ngôn ngữ vào .header-actions
   const themeBtn =
     document.getElementById("theme-toggle-btn") ||
     document.querySelector(".theme-toggle-btn, [aria-label*='giao diện'], [title*='giao diện']");
@@ -847,6 +969,7 @@ function ensureLangButton() {
   const container = themeBtn?.parentElement || document.querySelector(".header-actions");
   if (!container) return;
 
+  // Dựng nút bấm #lang-toggle-btn kèm biểu tượng quả địa cầu SVG
   const btn = document.createElement("button");
   btn.id = "lang-toggle-btn";
   btn.type = "button";
@@ -862,6 +985,7 @@ function ensureLangButton() {
 
   btn.addEventListener("click", toggleLanguage);
 
+  // Chèn ngay trước nút theme (hoặc cuối container nếu không có nút theme)
   if (themeBtn) {
     container.insertBefore(btn, themeBtn);
   } else {
@@ -871,26 +995,36 @@ function ensureLangButton() {
   updateLangButtonUI();
 }
 
+/**
+ * Khởi tạo MutationObserver để tự động dịch các nội dung được render động sau khi tải trang
+ * (ví dụ: thẻ kết quả tìm kiếm, modal thông báo, bảng gợi ý BM25, đồng hồ đếm ngược).
+ *
+ * @returns {void}
+ */
 function startObserver() {
   if (observer || !document.body) return;
   observer = new MutationObserver((mutations) => {
+    // Bỏ qua khi đang dịch hàng loạt hoặc đang ở ngôn ngữ gốc "vi"
     if (isApplying || currentLang === "vi") return;
     isApplying = true;
     observer.disconnect();
     try {
       for (const m of mutations) {
         if (m.type === "characterData") {
+          // Cập nhật lại bản gốc khi văn bản của Text node hiện hữu bị script khác thay đổi
           if (!shouldSkipNode(m.target)) {
             originalTextMap.set(m.target, m.target.nodeValue);
             processTextNode(m.target, currentLang);
           }
         } else if (m.type === "childList") {
+          // Dịch các phần tử hoặc Text node vừa được thêm mới vào DOM
           for (const added of m.addedNodes) {
             applyLanguageToSubtree(added, currentLang);
           }
         }
       }
     } finally {
+      // Xả các mutation phát sinh nội bộ và kích hoạt lại observer
       observer.takeRecords();
       observeBody();
       isApplying = false;
@@ -900,20 +1034,40 @@ function startObserver() {
   observeBody();
 }
 
+/**
+ * Khởi chạy toàn bộ hệ thống i18n: gắn nút chuyển ngôn ngữ, áp dụng ngôn ngữ đã lưu
+ * và bật bộ theo dõi thay đổi DOM.
+ *
+ * @returns {void}
+ */
 function initI18n() {
   ensureLangButton();
   applyLanguage(currentLang);
   startObserver();
 }
 
+// Chờ DOMContentLoaded nếu tài liệu đang tải, hoặc chạy ngay nếu DOM đã sẵn sàng
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initI18n);
 } else {
   initI18n();
 }
 
+/**
+ * API toàn cục `window.AppI18n` cho phép các script khác truy vấn, chuyển đổi
+ * hoặc yêu cầu đồng bộ lại ngôn ngữ trên DOM.
+ */
 window.AppI18n = {
+  /**
+   * Lấy mã ngôn ngữ hiện tại ("vi" hoặc "en").
+   * @returns {"vi"|"en"}
+   */
   getLang: () => currentLang,
+  /**
+   * Chuyển sang ngôn ngữ chỉ định, lưu tùy chọn, cập nhật DOM và phát sự kiện languageChanged.
+   * @param {"vi"|"en"} lang - Mã ngôn ngữ mới
+   * @returns {void}
+   */
   setLang: (lang) => {
     if (!SUPPORTED_LANGS.includes(lang)) return;
     currentLang = lang;
@@ -921,5 +1075,9 @@ window.AppI18n = {
     applyLanguage(lang);
     window.dispatchEvent(new CustomEvent("languageChanged", { detail: { lang: currentLang } }));
   },
+  /**
+   * Áp dụng lại ngôn ngữ hiện tại cho toàn bộ DOM (hữu ích sau khi cập nhật nội dung thủ công).
+   * @returns {void}
+   */
   refresh: () => applyLanguage(currentLang),
 };

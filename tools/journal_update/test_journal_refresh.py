@@ -1,7 +1,8 @@
 """
-Comprehensive test suite for tools/journal_update module.
-Covers Spider mocking, OpenAlex response parsing, Special Issue extraction,
-and end-to-end refresh execution.
+Bo kiem thu tich hop cho module tools/journal_update.
+
+Bao phu mock spider, phan tich phan hoi OpenAlex, trich xuat SCImago
+SJR/Scope, trich xuat Special Issue va chay pipeline refresh dau-cuoi.
 """
 
 from __future__ import annotations
@@ -101,12 +102,33 @@ MOCK_WIKICFP_HTML = """
 
 
 class DummySpider:
-    """Mock spider returning deterministic responses for offline testing."""
+    """Spider gia lap tra ve phan hoi co dinh de kiem thu offline."""
+
     def __init__(self, delay=0.0, max_retries=1):
+        """Khoi tao spider gia voi tham so tuong thich JournalSpider.
+
+        Args:
+            delay (float): Thoi gian tre gia lap (mac dinh 0.0).
+            max_retries (int): So lan thu lai toi da gia lap.
+
+        Returns:
+            None: Ham khoi tao khong tra ve gia tri.
+        """
         self.delay = delay
         self.max_retries = max_retries
 
     def fetch(self, url: str, headers=None, timeout=15):
+        """Tra ve MockResponse tuong ung voi URL OpenAlex hoac WikiCFP.
+
+        Args:
+            url (str): Duong dan dich can gia lap phan hoi.
+            headers (dict | None): Header HTTP (khong dung trong mock).
+            timeout (int): Thoi gian cho gia lap (giay).
+
+        Returns:
+            MockResponse: Phan hoi JSON/HTML gia lap theo tung nguon.
+        """
+        # Phan nhanh theo ten mien trong URL de chon du lieu mau
         if "openalex" in url:
             content = json.dumps(MOCK_OPENALEX_JSON).encode('utf-8')
             return MockResponse(content=content, status=200, url=url)
@@ -117,9 +139,19 @@ class DummySpider:
 
 
 class TestJournalUpdateIntegration(unittest.TestCase):
+    """Bo kiem thu tich hop toan bo quy trinh cap nhat tap chi."""
 
     def test_openalex_parsing(self):
+        """Kiem tra phan tich phan hoi OpenAlex cho ca ISSN va eISSN.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan citescore, h_index, tu khoa, linh vuc, scope.
+        """
         parsed = OpenAlexSource.parse_response(MOCK_OPENALEX_JSON)
+        # Ca hai ISSN cua cung tap chi phai tro ve thong tin chi so
         self.assertIn("1589-1623", parsed)
         self.assertIn("1785-0037", parsed)
         entry = parsed["1589-1623"]
@@ -136,6 +168,14 @@ class TestJournalUpdateIntegration(unittest.TestCase):
         self.assertIn("Applied Ecology and Environmental Research", entry["scope"])
 
     def test_openalex_parsing_x_concepts_fallback(self):
+        """Kiem tra du phong x_concepts khi OpenAlex thieu topics.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan topics_keywords, subject_areas dung dung.
+        """
         payload = {
             "results": [
                 {
@@ -157,8 +197,28 @@ class TestJournalUpdateIntegration(unittest.TestCase):
         self.assertIn("Artificial Intelligence", entry["scope"])
 
     def test_scimago_fetch_and_match_csv(self):
+        """Kiem tra tai CSV SCImago, so phay chau Au va khop an toan.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan khop theo ISSN va khong khop nham ten mo ho.
+        """
         class SjrCsvSpider:
+            """Spider gia lap tra ve noi dung CSV SCImago mau."""
+
             def fetch(self, url, headers=None, timeout=15):
+                """Tra ve MockResponse chua chuoi MOCK_SJR_CSV.
+
+                Args:
+                    url (str): Duong dan CSV SCImago.
+                    headers (dict | None): Header HTTP tuy chon.
+                    timeout (int): Thoi gian cho toi da.
+
+                Returns:
+                    MockResponse: Phan hoi CSV ma hoa UTF-8.
+                """
                 return MockResponse(
                     content=MOCK_SJR_CSV.encode('utf-8'),
                     status=200,
@@ -173,6 +233,7 @@ class TestJournalUpdateIntegration(unittest.TestCase):
         self.assertEqual(rows[0]['issns'], ['1589-1623', '1785-0037'])
         self.assertEqual(rows[0]['subject_area'], ['Ecology', 'Agronomy and Crop Science'])
 
+        # JOUR-0001 khop ISSN; JOUR-AMBIG khong khop vi trung ten 2 dong
         journals = [
             {
                 'id': 'JOUR-0001',
@@ -204,24 +265,65 @@ class TestJournalUpdateIntegration(unittest.TestCase):
         self.assertEqual(journals[0]['h_index'], 60)
         self.assertEqual(journals[0]['publisher'], 'Corvinus University of Budapest')
         self.assertEqual(journals[0]['subject_area'], ['Ecology', 'Agronomy and Crop Science'])
+        # Ban ghi ten mo ho khong trung ISSN phai giu nguyen SJR cu
         self.assertEqual(journals[1]['sjr'], 0.2)
 
     def test_scimago_extract_scope_from_detail_html(self):
+        """Kiem tra trich Scope SCImago va chan trang Cloudflare.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan loc script/binh luan va tra None khi bi chan.
+        """
         scope = SCImagoSource.extract_scope_from_detail_html(MOCK_SJR_DETAIL_HTML)
         self.assertIsNotNone(scope)
         self.assertIn('ecosystem dynamics', scope)
         self.assertNotIn('Join the conversation', scope)
         self.assertNotIn('console.log', scope)
 
+        # Trang cho cua Cloudflare phai tra ve None
         cf_html = '<html><title>Just a moment...</title><body>Checking your browser</body></html>'
         self.assertIsNone(SCImagoSource.extract_scope_from_detail_html(cf_html))
 
     def test_scimago_incremental_cache_and_403_fallback(self):
+        """Kiem tra cache Scope tang dan va dung an toan khi gap 403.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan lan 1 dung khi 403 va lan 2 doc tu cache.
+        """
         class FlakySjrSpider:
+            """Spider gia thanh cong voi sid=101 va nem 403 sau do."""
+
             def __init__(self):
+                """Khoi tao danh sach theo doi cac URL da goi.
+
+                Args:
+                    Khong co.
+
+                Returns:
+                    None: Ham khoi tao khong tra ve gia tri.
+                """
                 self.calls = []
 
             def fetch(self, url, headers=None, timeout=15):
+                """Tra trang mau cho q=101 va nem 403 cho URL khac.
+
+                Args:
+                    url (str): Duong dan chi tiet SCImago.
+                    headers (dict | None): Header HTTP tuy chon.
+                    timeout (int): Thoi gian cho toi da.
+
+                Returns:
+                    MockResponse: HTML hop le khi URL chua q=101.
+
+                Raises:
+                    SpiderError: Gia lap loi bi chan HTTP 403.
+                """
                 self.calls.append(url)
                 if 'q=101' in url:
                     return MockResponse(
@@ -240,6 +342,7 @@ class TestJournalUpdateIntegration(unittest.TestCase):
             sjr_map = {'JOUR-1': '101', 'JOUR-2': '202'}
             spider = FlakySjrSpider()
 
+            # Lan 1: lay JOUR-1, dung khi JOUR-2 gap 403, giu scope cu
             stats1 = SCImagoSource.enrich_sjr_scopes_incremental(
                 spider, journals, sjr_map, cache_path, limit=5
             )
@@ -250,7 +353,7 @@ class TestJournalUpdateIntegration(unittest.TestCase):
             self.assertEqual(journals[1]['scope'], 'Existing OpenAlex scope')
             self.assertTrue(cache_path.exists())
 
-            # Second run should apply cached scope for JOUR-1 without refetching 101
+            # Lan 2: doc Scope tu cache cho JOUR-1, khong goi mang lai
             journals_round2 = [{'id': 'JOUR-1', 'name': 'Journal One', 'scope': None}]
             spider2 = FlakySjrSpider()
             stats2 = SCImagoSource.enrich_sjr_scopes_incremental(
@@ -262,8 +365,28 @@ class TestJournalUpdateIntegration(unittest.TestCase):
             self.assertIn('ecosystem dynamics', journals_round2[0]['scope'])
 
     def test_refresh_pipeline_merges_keywords_and_prefers_sjr_scope(self):
+        """Kiem tra pipeline gop tu khoa va uu tien Scope tu SJR.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan gop scope_keywords va ghi de SJR Scope that.
+        """
         class CombinedSpider:
+            """Spider gia lap cho OpenAlex, CSV SJR va chi tiet SJR."""
+
             def fetch(self, url, headers=None, timeout=15):
+                """Phan nhanh phan hoi gia lap theo URL nguon du lieu.
+
+                Args:
+                    url (str): Duong dan API hoac trang web can tai.
+                    headers (dict | None): Header HTTP tuy chon.
+                    timeout (int): Thoi gian cho toi da.
+
+                Returns:
+                    MockResponse: Phan hoi gia lap theo tung nguon.
+                """
                 if 'openalex' in url:
                     return MockResponse(
                         content=json.dumps(MOCK_OPENALEX_JSON).encode('utf-8'),
@@ -319,12 +442,20 @@ class TestJournalUpdateIntegration(unittest.TestCase):
             self.assertIn('Existing Keyword', item['scope_keywords'])
             self.assertIn('Agricultural Science and Fertilization', item['scope_keywords'])
             self.assertLessEqual(len(item['scope_keywords']), 15)
-            # Authentic SJR scope must override OpenAlex summary
+            # Scope trich tu SCImago phai ghi de tom tat OpenAlex
             self.assertIn('ecosystem dynamics', item['scope'])
             self.assertEqual(item['sjr'], 2.85)
             self.assertEqual(item['scopus_rank'], 'Q2')
 
     def test_special_issue_extraction(self):
+        """Kiem tra trich xuat Special Issue tu HTML WikiCFP mau.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan tieu de, han nop va chu thich Special Issue.
+        """
         issues = SpecialIssueSource.extract_from_html(MOCK_WIKICFP_HTML, min_date="2026-01-01")
         self.assertEqual(len(issues), 1)
         self.assertEqual(issues[0]["title"], "AI-SPECIAL-2026")
@@ -332,6 +463,14 @@ class TestJournalUpdateIntegration(unittest.TestCase):
         self.assertIn("Special Issue", issues[0]["comment"])
 
     def test_special_issue_matching(self):
+        """Kiem tra gan han nop Special Issue vao tap chi theo ten.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan han nop chuan hoa theo mui gio AoE UTC-12.
+        """
         journals = [
             {
                 'id': 'JOUR-0010',
@@ -361,6 +500,14 @@ class TestJournalUpdateIntegration(unittest.TestCase):
         self.assertEqual(dl['deadline'], '2026-12-15T23:59:59-12:00')
 
     def test_refresh_journals_dry_run(self):
+        """Kiem tra che do dry-run va che do ghi de ket qua that.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan dry_run=True khong ghi, False cap nhat dung.
+        """
         dummy_spider = DummySpider()
         with tempfile.TemporaryDirectory() as tmp_dir:
             tmp_path = Path(tmp_dir)
@@ -391,9 +538,10 @@ class TestJournalUpdateIntegration(unittest.TestCase):
 
             self.assertEqual(report['status'], 'success')
             self.assertEqual(report['processed'], 1)
+            # Che do dry-run khong duoc tao hoac ghi de file output
             self.assertFalse(output_file.exists())  # Dry-run doesn't write output
 
-            # Now run without dry_run
+            # Chay lan hai tat dry-run de kiem tra ket qua ghi ra file
             report2 = refresh_journals(
                 input_file=sample_file,
                 output_file=output_file,
@@ -405,11 +553,19 @@ class TestJournalUpdateIntegration(unittest.TestCase):
             self.assertTrue(output_file.exists())
             written = json.loads(output_file.read_text(encoding='utf-8'))
             self.assertEqual(len(written), 1)
-            # Check updated citescore from OpenAlex mock (rounded to 1 decimal place)
+            # CiteScore 3.85 tu mock OpenAlex duoc lam tron 1 chu so
             self.assertEqual(written[0]['citescore'], 3.9)
             self.assertEqual(written[0]['h_index'], 72)
 
     def test_refresh_journals_time_budget_pause_and_resume(self):
+        """Kiem tra tam dung khi het gio va chay tiep tu checkpoint.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan lan 1 paused + checkpoint, lan 2 hoan tat.
+        """
         dummy_spider = DummySpider()
         with tempfile.TemporaryDirectory() as tmp_dir:
             tmp_path = Path(tmp_dir)
@@ -431,7 +587,7 @@ class TestJournalUpdateIntegration(unittest.TestCase):
             gh_out = tmp_path / 'gh_out.txt'
             cache_dir = tmp_path / 'cache'
 
-            # Slice 1: with max_minutes=0 (force pause)
+            # Luot 1: dat max_minutes=0 de ep dung va luu checkpoint
             report = refresh_journals(
                 input_file=sample_file,
                 output_file=output_file,
@@ -449,7 +605,7 @@ class TestJournalUpdateIntegration(unittest.TestCase):
             self.assertEqual(cp_data['run_status'], 'paused')
             self.assertIn('status=paused', gh_out.read_text())
 
-            # Slice 2: resume and complete
+            # Luot 2: tiep tuc tu checkpoint va hoan thanh pipeline
             report2 = refresh_journals(
                 input_file=sample_file,
                 output_file=output_file,

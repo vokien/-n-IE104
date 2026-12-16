@@ -4,13 +4,22 @@
   <meta charset="UTF-8">
   <meta name="color-scheme" content="light dark">
   <script>
+    /**
+     * Khối IIFE chạy đồng bộ trước khi dựng cây DOM để ngăn hiệu ứng nháy giao diện (FOUC).
+     * Đọc ưu tiên theme từ LocalStorage hoặc thiết lập hệ điều hành rồi gắn lên thẻ <html>.
+     * @returns {void}
+     */
     (function() {
       try {
+        // Ưu tiên giá trị giao diện đã lưu trước đó trong LocalStorage
         var saved = localStorage.getItem('ie104_theme_preference');
+        // Kiểm tra tùy chọn Dark Mode cấp hệ điều hành nếu người dùng chưa lưu thủ công
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         var theme = saved ? saved : (prefersDark ? 'dark' : 'light');
+        // Gán data-theme ngay lập tức trước khi CSS được áp dụng vào body
         document.documentElement.setAttribute('data-theme', theme);
       } catch (e) {
+        // Fallback về giao diện sáng nếu trình duyệt chặn truy cập LocalStorage
         document.documentElement.setAttribute('data-theme', 'light');
       }
     })();

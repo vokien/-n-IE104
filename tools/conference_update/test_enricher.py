@@ -1,3 +1,4 @@
+"""Bo kiem thu don vi cho module enricher va chuan hoa truong scope."""
 import json
 import sys
 import tempfile
@@ -14,11 +15,23 @@ from refresh import FIELDS
 
 
 class TestEnricher(unittest.TestCase):
+    """Kiem thu cac chuc nang lam giau FoR, OpenAlex va tong hop scope."""
+
     def test_fields_match_cleaning_conference_schema(self):
+        """Kiem tra danh sach FIELDS cua refresh khop schema conference.
+
+        Returns:
+            None: Xac minh 'scope' co mat va tap FIELDS khop SCHEMAS.
+        """
         self.assertIn('scope', FIELDS)
         self.assertEqual(set(FIELDS), prep.SCHEMAS['conference'])
 
     def test_cleaning_normalizes_scope_whitespace_and_empty_to_none(self):
+        """Kiem tra pipeline lam sach chuan hoa NFC/khoang trang cho scope.
+
+        Returns:
+            None: Xac minh chuoi nhieu khoang trang duoc don va chuoi rong thanh None.
+        """
         rows = [
             {
                 'id': 'CONF-001',
@@ -51,10 +64,16 @@ class TestEnricher(unittest.TestCase):
         ]
         audit = {'kind': 'conference', 'changes': [], 'issues': []}
         cleaned = prep.run_cleaning(rows, audit)
+        # Ky tu 'e' + dau sac to hop phai duoc chuan hoa NFC thanh 'e\u0301' -> 'é'.
         self.assertEqual(cleaned[0]['scope'], 'Research on Caf\u00e9 systems.')
         self.assertIsNone(cleaned[1]['scope'])
 
     def test_for_code_mapping_covers_2020_2008_and_cse(self):
+        """Kiem tra anh xa ma FoR gom ANZSRC 2020, 2008 va ma CSE cu.
+
+        Returns:
+            None: Xac minh subjects_from_core tra ve dung danh sach ten nganh.
+        """
         core = {'primary_for': '4612 4613', 'secondary_for': 'CSE', 'tertiary_for': '0801'}
         subjects = enricher.subjects_from_core(core)
         self.assertEqual(
@@ -68,6 +87,11 @@ class TestEnricher(unittest.TestCase):
         )
 
     def test_fill_subject_areas_from_core_preserves_nonempty(self):
+        """Kiem tra chi dien subject_area khi rong, giu nguyen mang da co.
+
+        Returns:
+            None: Xac minh so luong dien la 1 va ban ghi thu 2 khong bi ghi de.
+        """
         records = [
             {
                 'core': {'id': '1', 'primary_for': '4604', 'secondary_for': '4606', 'tertiary_for': ''},
@@ -87,6 +111,11 @@ class TestEnricher(unittest.TestCase):
         self.assertEqual(records[1]['venue']['subject_area'], ['Artificial Intelligence'])
 
     def test_fetch_icore_conference_info_parses_html_and_handles_network_errors(self):
+        """Kiem tra parser HTML ICORE va kha nang chong loi mang/timeout.
+
+        Returns:
+            None: Xac minh parse dung ma FoR va fallback an toan khi loi mang.
+        """
         sample_html = b'''
         <html><body>
         <div class="detail">
@@ -107,14 +136,28 @@ class TestEnricher(unittest.TestCase):
         self.assertEqual(info['for_labels']['0802'], 'Computation Theory and Mathematics')
 
         def failing_fetcher(url, timeout=15):
+            """Ham gia lap loi TimeoutError khi tai du lieu mang.
+
+            Args:
+                url (str): URL duoc goi.
+                timeout (int): Thoi gian cho (giay).
+
+            Returns:
+                None: Luon nem TimeoutError de kiem thu kha nang fallback.
+            """
             raise TimeoutError('simulated timeout')
 
-        # Network errors should return None/default mapping gracefully without raising.
+        # Loi mang phai tra ve None hoac bang anh xa mac dinh, khong nem ngoai le.
         self.assertIsNone(enricher.fetch_icore_conference_info('1772', fetcher=lambda u, timeout=15: None))
         subj_map = enricher.fetch_icore_subjects_map(core_ids=['1772'], fetcher=failing_fetcher)
         self.assertIn('4602', subj_map)
 
     def test_strict_openalex_matching_prevents_false_acronym_collision(self):
+        """Kiem tra bo khop OpenAlex nghiem ngat tranh trung ten viet tat sai.
+
+        Returns:
+            None: Xac minh ICFP (Functional Programming) khong khop ICFP (Flavor Physics).
+        """
         venue = {
             'id': 'CONF-043',
             'name': 'International Conference on Function Programming',
@@ -136,6 +179,11 @@ class TestEnricher(unittest.TestCase):
         self.assertTrue(enricher.is_strict_openalex_match(venue, right_candidate))
 
     def test_enrich_conferences_uses_mock_openalex_cache_and_limit(self):
+        """Kiem tra quy trinh enrich_conferences voi cache va gioi han enrich_limit.
+
+        Returns:
+            None: Xac minh lan 1 ton dung 1 luot goi va lan 2 tai su dung cache.
+        """
         rows = [
             {
                 'id': 'CONF-043',
@@ -161,6 +209,15 @@ class TestEnricher(unittest.TestCase):
         calls = []
 
         def mock_fetcher(url, timeout=15):
+            """Ham gia lap OpenAlex API cho ICFP va ket qua rong voi hoi nghi khac.
+
+            Args:
+                url (str): URL OpenAlex API duoc truy van.
+                timeout (int): Thoi gian cho (giay).
+
+            Returns:
+                bytes: Phan hoi JSON duoc ma hoa UTF-8.
+            """
             calls.append(url)
             if 'ICFP' in url:
                 payload = {
@@ -196,7 +253,7 @@ class TestEnricher(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             state_dir = Path(tmp)
-            # Budget limit 1 allows only the first conference to hit the mock network.
+            # Gioi han enrich_limit=1 chi cho phep hoi nghi dau tien goi mang gia lap.
             stats = enricher.enrich_conferences(
                 rows,
                 core_by_id=core_by_id,
@@ -215,7 +272,7 @@ class TestEnricher(unittest.TestCase):
             self.assertLessEqual(len(rows[0]['scope']), 480)
             self.assertTrue((state_dir / 'enrichment_cache.json').exists())
 
-            # Second run should reuse cache for CONF-043 without repeating that network call.
+            # Lan chay thu hai phai tai su dung cache cho CONF-043 ma khong goi lai mang.
             rows[0]['scope'] = None
             rows[0]['scope_keywords'] = ['functional programming']
             calls.clear()

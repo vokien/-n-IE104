@@ -4,13 +4,22 @@
   <meta charset="UTF-8">
   <meta name="color-scheme" content="light dark">
   <script>
+    /**
+     * Khối IIFE chạy đồng bộ trước khi dựng cây DOM để ngăn hiệu ứng nháy giao diện (FOUC).
+     * Đọc ưu tiên theme từ LocalStorage hoặc thiết lập hệ điều hành rồi gắn lên thẻ <html>.
+     * @returns {void}
+     */
     (function() {
       try {
+        // Ưu tiên giá trị giao diện đã lưu trước đó trong LocalStorage
         var saved = localStorage.getItem('ie104_theme_preference');
+        // Kiểm tra tùy chọn Dark Mode cấp hệ điều hành nếu người dùng chưa lưu thủ công
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         var theme = saved ? saved : (prefersDark ? 'dark' : 'light');
+        // Gán data-theme ngay lập tức trước khi CSS được áp dụng vào body
         document.documentElement.setAttribute('data-theme', theme);
       } catch (e) {
+        // Fallback về giao diện sáng nếu trình duyệt chặn truy cập LocalStorage
         document.documentElement.setAttribute('data-theme', 'light');
       }
     })();
@@ -228,20 +237,30 @@
     const feedbackBox = document.getElementById('contact-feedback');
 
     if (contactForm && feedbackBox) {
+      /**
+       * Xử lý sự kiện gửi biểu mẫu liên hệ: kiểm tra hợp lệ các trường nhập liệu,
+       * xác thực định dạng email và hiển thị thông báo phản hồi ngay tại client.
+       * @param {SubmitEvent} e Sự kiện submit biểu mẫu
+       * @returns {void}
+       */
       contactForm.addEventListener('submit', (e) => {
+        // Ngăn trình duyệt tải lại trang theo hành vi submit mặc định
         e.preventDefault();
         
+        // Đọc và chuẩn hóa giá trị từ 4 trường thông tin bắt buộc
         const nameVal = document.getElementById('contact-name').value.trim();
         const emailVal = document.getElementById('contact-email').value.trim();
         const topicVal = document.getElementById('contact-topic').value;
         const messageVal = document.getElementById('contact-message').value.trim();
 
+        // Guard 1: Báo lỗi nếu thiếu bất kỳ trường thông tin bắt buộc nào
         if (!nameVal || !emailVal || !topicVal || !messageVal) {
           feedbackBox.className = 'contact-success-toast contact-toast--error';
           feedbackBox.innerHTML = '<p class="contact-feedback-msg">Vui lòng điền đầy đủ tất cả các trường thông tin bắt buộc (bao gồm chọn chủ đề đóng góp).</p>';
           return;
         }
 
+        // Guard 2: Kiểm tra định dạng email cơ bản (có ký tự trước/sau '@' và dấu chấm tên miền)
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(emailVal)) {
           feedbackBox.className = 'contact-success-toast contact-toast--error';
@@ -249,7 +268,7 @@
           return;
         }
 
-        // Mô phỏng gửi thành công
+        // Mô phỏng gửi thành công: cập nhật toast xanh và đặt lại các ô nhập liệu
         feedbackBox.className = 'contact-success-toast contact-toast--success';
         feedbackBox.innerHTML = '<p class="contact-feedback-msg">Cảm ơn bạn! Ý kiến đóng góp đã được ghi nhận và gửi đến ban quản trị hệ thống.</p>';
         

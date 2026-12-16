@@ -43,52 +43,54 @@ const STOPWORDS = new Set([
    ============================================================== */
 
 /**
- * tokenize(text) → string[]
+ * tokenize(text) -> string[]
  *
- * Chuyển đoạn văn bản thô → mảng các token đã chuẩn hóa.
- * Xử lý:
- *   1. Chuyển về chữ thường (lowercase)
- *   2. Loại bỏ ký tự đặc biệt, tách dấu gạch ngang thành khoảng trắng
- *   3. Tách theo khoảng trắng
- *   4. Loại bỏ token rỗng và token quá ngắn (< 2 ký tự)
+ * Chuyển đoạn văn bản thô sang mảng các token đã chuẩn hóa.
+ * Quy trình xử lý:
+ *   1. Kiểm tra kiểu dữ liệu chuỗi hợp lệ
+ *   2. Chuyển về chữ thường (lowercase) và chuẩn hóa tổ hợp dấu Unicode NFC
+ *   3. Thay thế mọi ký tự không phải chữ cái/dấu/số/khoảng trắng (kể cả dấu gạch ngang) bằng khoảng trắng
+ *   4. Gộp khoảng trắng thừa, tách từ và loại bỏ token < 2 ký tự hoặc chỉ chứa chữ số
  *
  * @param {string} text - Văn bản đầu vào
- * @returns {string[]} Mảng token
+ * @returns {string[]} Mảng token đã chuẩn hóa
  */
 function tokenize(text) {
+  // Guard: trả về mảng rỗng nếu đầu vào null, undefined hoặc không phải chuỗi
   if (!text || typeof text !== "string") return [];
 
   return text
     .toLowerCase()
     .normalize("NFC")
-    // Giữ chữ Unicode (kể cả tiếng Việt); stopwords hiện dành cho tiếng Anh.
+    // Giữ chữ cái Unicode (\p{L}), dấu tổ hợp (\p{M}) (kể cả tiếng Việt) và chữ số; thay ký tự đặc biệt bằng khoảng trắng
     .replace(/[^\p{L}\p{M}0-9\s]/gu, " ")
-    // Chuẩn hóa khoảng trắng
+    // Gộp nhiều khoảng trắng liên tiếp thành một dấu cách đơn
     .replace(/\s+/g, " ")
     .trim()
     .split(" ")
-    // Lọc token quá ngắn hoặc là số thuần túy
+    // Loại bỏ token quá ngắn (< 2 ký tự) hoặc chuỗi thuần số (ví dụ: năm 2026)
     .filter(token => token.length >= 2 && !/^\d+$/.test(token));
 }
 
 /**
- * removeStopwords(tokens) → string[]
+ * removeStopwords(tokens) -> string[]
  *
- * Lọc bỏ các từ dừng khỏi mảng token.
- * Giữ lại các từ không nằm trong STOPWORDS.
+ * Lọc bỏ các từ dừng tiếng Anh và từ dừng học thuật chung khỏi mảng token.
+ * Giữ lại các thuật ngữ chuyên ngành như data, model, algorithm để phục vụ BM25.
  *
  * @param {string[]} tokens - Mảng token đầu vào
- * @returns {string[]} Mảng token đã lọc
+ * @returns {string[]} Mảng token sau khi loại bỏ stopwords
  */
 function removeStopwords(tokens) {
+  // Tra cứu O(1) qua Set STOPWORDS để giữ lại các từ mang nghĩa phân biệt
   return tokens.filter(token => !STOPWORDS.has(token));
 }
 
 /**
- * preprocessText(text) → string[]
+ * preprocessText(text) -> string[]
  *
- * Pipeline tiền xử lý đầy đủ: Tokenize → RemoveStopwords
- * Kết quả là danh sách các từ có nghĩa, sẵn sàng cho BM25.
+ * Pipeline tiền xử lý văn bản đầy đủ: Tokenize -> RemoveStopwords.
+ * Kết quả là danh sách các từ khóa có nghĩa, sẵn sàng cho tính toán TF-IDF / BM25.
  *
  * @param {string} text - Văn bản đầu vào thô
  * @returns {string[]} Mảng token đã tiền xử lý
@@ -99,16 +101,16 @@ function preprocessText(text) {
 }
 
 /**
- * buildTermFrequency(tokens) → Map<string, number>
+ * buildTermFrequency(tokens) -> Map<string, number>
  *
- * Tính tần suất xuất hiện (TF raw count) của từng token.
- * Trả về Map: { token → số lần xuất hiện }
+ * Đếm tần suất xuất hiện thô (Term Frequency - TF) của từng token trong một tài liệu.
  *
- * @param {string[]} tokens
- * @returns {Map<string, number>}
+ * @param {string[]} tokens - Mảng token của một tài liệu
+ * @returns {Map<string, number>} Ánh xạ { token -> số lần xuất hiện }
  */
 function buildTermFrequency(tokens) {
   const tf = new Map();
+  // Cộng dồn số lần xuất hiện cho từng token vào Map
   for (const token of tokens) {
     tf.set(token, (tf.get(token) || 0) + 1);
   }
@@ -118,15 +120,15 @@ function buildTermFrequency(tokens) {
 /* ==============================================================
    BƯỚC 3: THUẬT TOÁN OKAPI BM25
    Công thức:
-     score(q, d) = Σ_{t∈q} IDF(t) × [ TF(t,d) × (k1+1) ]
-                                        / [ TF(t,d) + k1×(1 - b + b×|d|/avgdl) ]
+     score(q, d) = Σ_{t∈q} IDF(t) * [ TF(t,d) * (k1+1) ]
+                                        / [ TF(t,d) + k1*(1 - b + b*|d|/avgdl) ]
    Trong đó:
      - TF(t,d): Tần suất từ t trong tài liệu d
      - IDF(t): log( (N - df(t) + 0.5) / (df(t) + 0.5) + 1 )  [Robertson IDF]
      - |d|: Độ dài tài liệu (số token sau tiền xử lý)
      - avgdl: Độ dài trung bình corpus
-     - k1: Hệ số TF saturation (mặc định 1.2)
-     - b: Hệ số chuẩn hóa độ dài (mặc định 0.75)
+     - k1: Hệ số bão hòa TF (mặc định 1.2)
+     - b: Hệ số chuẩn hóa độ dài tài liệu (mặc định 0.75)
    ============================================================== */
 
 const BM25_K1 = 1.2;  // Kiểm soát mức độ bão hòa của TF
@@ -135,19 +137,22 @@ const BM25_B  = 0.75; // Kiểm soát mức độ chuẩn hóa theo độ dài t
 /**
  * BM25Engine
  *
- * Class đóng gói toàn bộ logic BM25.
- * Khởi tạo với corpus (mảng venue), tự động build IDF index.
+ * Class đóng gói toàn bộ logic lập chỉ mục và tìm kiếm theo thuật toán Okapi BM25.
+ * Khi khởi tạo với danh sách venue (corpus), class tự động tiền xử lý văn bản,
+ * tính độ dài trung bình (avgdl), bảng TF của từng venue và bảng IDF toàn cục.
  */
 class BM25Engine {
   /**
+   * Khởi tạo bộ máy BM25 từ danh sách hội nghị và tạp chí.
+   *
    * @param {Object[]} venues - Danh sách hội nghị & tạp chí từ loadVenues(): jour.json + conf.json
    */
   constructor(venues) {
-    // kind là trường phân loại mới; type giữ tương thích dữ liệu/mock cũ.
+    // Chuẩn hóa trường kind (mới) với fallback về type (dữ liệu/mock cũ)
     this.venues = venues.map(venue => ({ ...venue, kind: venue.kind || venue.type }));
-    this.N = venues.length; // Tổng số tài liệu trong corpus
+    this.N = venues.length; // Tổng số tài liệu (venues) trong corpus
 
-    // Hỗ trợ scope mẫu và các trường của schema hội nghị & tạp chí mới.
+    // Ghép nội dung mô tả của mỗi venue (scope, keywords, tên, viết tắt, lĩnh vực) rồi tiền xử lý
     this.docs = venues.map(venue => {
       const venueText = [
         venue.scope || "",
@@ -159,35 +164,38 @@ class BM25Engine {
       return preprocessText(venueText);
     });
 
-    // Tính độ dài trung bình tài liệu (avgdl)
+    // Tính độ dài trung bình tài liệu (avgdl); fallback về 1 nếu corpus rỗng để tránh chia cho 0
     const totalLen = this.docs.reduce((sum, doc) => sum + doc.length, 0);
     this.avgdl = this.N > 0 && totalLen > 0 ? totalLen / this.N : 1;
+    // Tính trước bảng TF (Map<term, count>) cho từng tài liệu để truy vấn nhanh
     this.termFrequencies = this.docs.map(buildTermFrequency);
 
-    // Build IDF table: df(t) = số tài liệu chứa từ t
+    // Xây dựng bảng tra cứu IDF toàn cục: df(t) = số tài liệu chứa từ t
     this.idfTable = this._buildIDF();
   }
 
   /**
-   * _buildIDF() → Map<string, number>
+   * _buildIDF() -> Map<string, number>
    *
-   * Tính IDF theo công thức Robertson (BM25 chuẩn):
-   *   IDF(t) = log( (N - df(t) + 0.5) / (df(t) + 0.5) + 1 )
+   * Tính trọng số nghịch đảo tần suất tài liệu (Inverse Document Frequency)
+   * theo biến thể Robertson BM25 chuẩn:
+   *   IDF(t) = ln( (N - df(t) + 0.5) / (df(t) + 0.5) + 1 )
+   * Phép cộng "+ 1" bên trong log giúp giá trị IDF luôn không âm ngay cả khi từ xuất hiện quá phổ biến (df > N/2).
    *
-   * Giá trị IDF luôn dương nhờ +1 (tránh IDF âm khi df lớn).
+   * @returns {Map<string, number>} Ánh xạ { term -> điểm IDF }
    */
   _buildIDF() {
-    // Bước 1: đếm df (document frequency) cho mỗi term
+    // Bước 1: Đếm document frequency df(t) - số lượng tài liệu có chứa từ t
     const df = new Map();
     for (const docTokens of this.docs) {
-      // Dùng Set để đếm mỗi term tối đa 1 lần/tài liệu
+      // Dùng Set để mỗi từ chỉ được tính tối đa 1 lần trên mỗi tài liệu
       const seen = new Set(docTokens);
       for (const term of seen) {
         df.set(term, (df.get(term) || 0) + 1);
       }
     }
 
-    // Bước 2: tính IDF cho mỗi term
+    // Bước 2: Áp dụng công thức Robertson IDF với log tự nhiên (Math.log)
     const idf = new Map();
     for (const [term, docFreq] of df.entries()) {
       const score = Math.log(
@@ -199,11 +207,11 @@ class BM25Engine {
   }
 
   /**
-   * _bm25Score(queryTokens, docIndex) → number
+   * _bm25Score(queryTokens, docIndex) -> number
    *
-   * Tính điểm BM25 của một venue cụ thể với query.
+   * Tính tổng điểm tương đồng Okapi BM25 giữa tập token truy vấn và một tài liệu venue cụ thể.
    *
-   * @param {string[]} queryTokens - Mảng token của query đã tiền xử lý
+   * @param {string[]} queryTokens - Mảng token duy nhất của query đã tiền xử lý
    * @param {number}   docIndex    - Chỉ số venue trong this.docs
    * @returns {number} Điểm BM25 (không âm)
    */
@@ -215,11 +223,14 @@ class BM25Engine {
     let score = 0;
     for (const term of queryTokens) {
       const termTF = tf.get(term) || 0;
-      if (termTF === 0) continue; // Term không xuất hiện trong doc này
+      if (termTF === 0) continue; // Bỏ qua nếu từ khóa không có mặt trong tài liệu
 
+      // Lấy trọng số IDF; từ ngoài từ điển (không có trong corpus) có IDF = 0
       const idf = this.idfTable.get(term) || 0;
 
-      // Công thức BM25 cốt lõi
+      // Công thức BM25 cốt lõi:
+      // - Tử số: termTF * (k1 + 1) tạo độ dốc ban đầu cho TF
+      // - Mẫu số: chuẩn hóa bão hòa TF kết hợp hệ số độ dài tài liệu (docLen / avgdl) với trọng số b
       const numerator   = termTF * (BM25_K1 + 1);
       const denominator = termTF + BM25_K1 * (1 - BM25_B + BM25_B * docLen / this.avgdl);
 
@@ -229,14 +240,14 @@ class BM25Engine {
   }
 
   /**
-   * _getMatchedKeywords(queryTokens, docIndex) → string[]
+   * _getMatchedKeywords(queryTokens, docIndex) -> string[]
    *
-   * Trả về các token thực sự xuất hiện trong cả query và tài liệu đã lập chỉ mục.
-   * Dùng để hiển thị "căn cứ gợi ý" trên giao diện.
+   * Trả về danh sách token duy nhất thực sự xuất hiện trong cả query và tài liệu venue.
+   * Dùng để hiển thị "căn cứ gợi ý" minh bạch trên giao diện.
    *
-   * @param {string[]} queryTokens
-   * @param {number}   docIndex
-   * @returns {string[]}
+   * @param {string[]} queryTokens - Mảng token của truy vấn
+   * @param {number}   docIndex - Chỉ số tài liệu trong corpus
+   * @returns {string[]} Danh sách từ khóa trùng khớp
    */
   _getMatchedKeywords(queryTokens, docIndex) {
     const tf = this.termFrequencies[docIndex];
@@ -244,18 +255,19 @@ class BM25Engine {
   }
 
   /**
-   * search(query, options) → Object[]
+   * search(query, options) -> Object
    *
-   * API chính: Nhận văn bản query, trả về Top-K venue được gợi ý.
+   * API tìm kiếm chính: Nhận văn bản truy vấn, lọc theo loại hình & xếp hạng (Scopus/CORE),
+   * chấm điểm Okapi BM25, chuẩn hóa điểm tương đối 0-100% và trả về Top-K venue phù hợp nhất.
    *
-   * @param {string} query   - Văn bản đầu vào (title + abstract + keywords)
-   * @param {Object} options - Tuỳ chọn lọc
-   *   @param {number}  options.topK       - Số lượng kết quả trả về (mặc định 10)
-   *   @param {string}  options.typeFilter - "conference" | "journal" | "all"
-   *   @param {string}  options.minRank    - "Q1" | "Q2" | "A*" | "A" | "any"
-   * @returns {Object} { results, tokenCount, totalSearched, error }
-   * results chứa { venue, bm25Score, matchScore, matchedKeywords, matchLevel }.
-   * matchScore là điểm tương đối trong tập kết quả, không phải xác suất phù hợp.
+   * @param {string} query - Văn bản đầu vào (title + abstract + keywords)
+   * @param {Object} [options={}] - Tùy chọn tìm kiếm và bộ lọc
+   * @param {number} [options.topK=10] - Số lượng kết quả tối đa trả về
+   * @param {string} [options.typeFilter="all"] - Bộ lọc loại hình ("conference" | "journal" | "all")
+   * @param {string[]} [options.selectedQuartiles=[]] - Danh sách hạng Scopus Quartile được chọn ("Q1".."Q4", "unranked")
+   * @param {string[]} [options.selectedCore=[]] - Danh sách hạng CORE được chọn ("A*", "A", "B", "C", "other", "unranked")
+   * @param {string} [options.minRank="any"] - Tham số lọc hạng đơn kiểu cũ (giữ tương thích ngược)
+   * @returns {{results: Object[], tokenCount: number, totalSearched: number, error: string|null}} Kết quả tìm kiếm và thống kê
    */
   search(query, options = {}) {
     let {
@@ -266,7 +278,7 @@ class BM25Engine {
       minRank           = "any"
     } = options;
 
-    // Tuong thich nguoc neu options truyen minRank
+    // Tương thích ngược: chuyển đổi minRank (API cũ) sang mảng selectedQuartiles / selectedCore nếu chưa truyền mảng chip
     if (minRank && minRank !== "any" && selectedQuartiles.length === 0 && selectedCore.length === 0) {
       if (["Q1", "Q2", "Q3", "Q4"].includes(minRank)) {
         selectedQuartiles = [minRank];
@@ -280,27 +292,28 @@ class BM25Engine {
       }
     }
 
-    // Buoc 1: Tien xu ly query
+    // Bước 1: Tiền xử lý truy vấn và khử trùng lặp token (tránh nhân điểm khi lặp từ trong query)
     const queryTokens = [...new Set(preprocessText(query))];
     if (queryTokens.length === 0) {
       return { results: [], tokenCount: 0, totalSearched: this.N, error: "Van ban query qua ngan hoac chi chua tu dung." };
     }
 
-    // Buoc 2: Tinh diem BM25 cho tung venue
+    // Bước 2: Tính điểm BM25 thô và trích xuất các từ khóa trùng khớp cho từng venue
     let scored = this.venues.map((venue, idx) => {
       const rawScore = this._bm25Score(queryTokens, idx);
       const matched  = this._getMatchedKeywords(queryTokens, idx);
       return { venue, rawScore, matchedKeywords: matched, docIndex: idx };
     });
 
-    // Buoc 3: Ap dung bo loc (loai hinh + xep hang dong bo voi venues.html)
+    // Bước 3: Áp dụng bộ lọc (loại bỏ điểm <= 0, lọc loại hình + lọc chip xếp hạng đồng bộ với venues.html)
     const hasRankSelection = selectedQuartiles.length > 0 || selectedCore.length > 0;
     scored = scored.filter(({ venue, rawScore }) => {
+      // Chỉ giữ venue có ít nhất 1 token khớp (BM25 > 0)
       if (rawScore <= 0) return false;
-      // Loc theo loai hinh
+      // Lọc theo loại hình (journal / conference)
       if (typeFilter !== "all" && venue.kind !== typeFilter) return false;
 
-      // Loc theo xep hang dong bo voi venues.html
+      // Lọc theo chip xếp hạng: tạp chí đối chiếu Scopus Quartile, hội nghị đối chiếu CORE Rank
       if (hasRankSelection) {
         const ranks = venue.kind === "journal" ? selectedQuartiles : selectedCore;
         let vRank;
@@ -311,6 +324,7 @@ class BM25Engine {
           const raw = venue.core_rank ? normalizeCoreRank(venue.core_rank) : "unranked";
           vRank = (!raw || raw === "unranked") ? "unranked" : (!["A*", "A", "B", "C"].includes(raw) ? "other" : raw);
         }
+        // Nếu người dùng không chọn chip nào cho loại hình của venue này -> loại bỏ
         if (!ranks.length) return false;
         return ranks.includes(vRank);
       }
@@ -318,13 +332,14 @@ class BM25Engine {
       return true;
     });
 
-    // Bước 4: Sắp xếp giảm dần theo BM25 score
+    // Bước 4: Sắp xếp giảm dần theo điểm BM25 thô
     scored.sort((a, b) => b.rawScore - a.rawScore);
 
-    // Bước 5: Chuẩn hóa điểm về thang 0-100% (so với điểm cao nhất)
+    // Bước 5: Chuẩn hóa điểm tương đối về thang 0-100% (lấy điểm cao nhất trong kết quả lọc làm mốc 100%)
     const maxScore = scored.length > 0 ? scored[0].rawScore : 1;
     const results = scored.slice(0, topK).map(item => {
       const pct = maxScore > 0 ? Math.round((item.rawScore / maxScore) * 100) : 0;
+      // Phân ngưỡng hiển thị màu mức độ phù hợp: >=80% (high), >=45% (medium), còn lại (low)
       let level = "low";
       if (pct >= 80) level = "high";
       else if (pct >= 45) level = "medium";
@@ -364,18 +379,27 @@ const MOCK_SCOPE_CORPUS = [
 ];
 
 /**
- * Browser Console: runRecommenderTests()
- * Terminal: node js/recommender.js (từ thư mục dự án).
- * Đo build index + search; không tính log, fetch hoặc render giao diện.
- * Ném lỗi nếu kiểm thử hoặc ngưỡng thời gian không đạt.
+ * Bộ kiểm thử đơn vị (unit tests) cho tiền xử lý văn bản, công thức Okapi BM25 và bộ lọc hạng.
+ * Có thể gọi trong Browser Console bằng `runRecommenderTests()` hoặc chạy terminal `node js/recommender.js`.
+ * Chỉ đo thời gian build index + search, không tính log, fetch hoặc render giao diện.
+ *
+ * @returns {{passed: number, elapsedMs: number, results: Object[]}} Thống kê số test đạt và thời gian thực thi
  */
 function runRecommenderTests() {
   let passed = 0;
+  /**
+   * Hàm khẳng định điều kiện test; ném Error nếu thất bại và tăng biến đếm nếu đạt.
+   *
+   * @param {boolean} condition - Biểu thức điều kiện cần kiểm tra
+   * @param {string} message - Mô tả test case
+   * @returns {void}
+   */
   function check(condition, message) {
     if (!condition) throw new Error(`[FAIL] ${message}`);
     passed++;
     console.log(`[PASS] ${message}`);
   }
+  // Kiểm thử bước tiền xử lý: tách từ, lowercase, giữ thuật ngữ chuyên môn, xử lý rỗng và Unicode
   const sample = "This PAPER proposes DATA mining, machine-learning!!! 2026 ---";
   const tokens = preprocessText(sample);
   console.log("Tiền xử lý:", sample, "=>", tokens);
@@ -389,6 +413,7 @@ function runRecommenderTests() {
     "Đầu vào rỗng và toàn stopwords");
   check(tokenize("HỌC máy").join(" ") === "học máy", "Giữ chữ Unicode");
 
+  // Kiểm thử xếp hạng BM25 trên corpus mẫu (AI, Security, Database) và đo hiệu năng
   const start = performance.now();
   const engine = new BM25Engine(MOCK_SCOPE_CORPUS);
   const output = engine.search("machine learning neural networks computer vision");
@@ -418,7 +443,7 @@ function runRecommenderTests() {
     new BM25Engine([{ scope: "the and" }]).search("learning").results.length === 0,
     "Corpus rỗng hoặc toàn stopwords không gây NaN/lỗi");
 
-  // Ví dụ tính tay: N=2, df=1, tf=2, dl=2, avgdl=1.5.
+  // Kiểm chứng toán học bằng phép tính tay: N=2, df=1, tf=2, dl=2, avgdl=1.5
   const tiny = new BM25Engine([{ scope: "neural neural" }, { scope: "security" }]);
   const expected = Math.log(2) * (2 * 2.2) / (2 + 1.2 * (0.25 + 0.75 * 2 / 1.5));
   check(Math.abs(tiny.search("neural").results[0].bm25Score - expected) < 1e-12,
@@ -426,7 +451,7 @@ function runRecommenderTests() {
   const lengths = new BM25Engine([{ id: "short", scope: "neural" }, { id: "long", scope: "neural security privacy storage" }]);
   check(lengths.search("neural").results[0].venue.id === "short", "Chuẩn hóa độ dài tài liệu");
 
-  // Kiem thu bo loc loai hinh va chip xep hang giong venues.html
+  // Kiểm thử bộ lọc loại hình (journal/conference/all) và chip xếp hạng (Q1-Q4, A*-C, other, unranked)
   const filterCorpus = [
     { id: "j-q1", kind: "journal", scopus_rank: "Q1", scope: "machine learning computer vision" },
     { id: "j-q2", kind: "journal", scopus_rank: "Q2", scope: "machine learning computer vision" },
@@ -461,7 +486,7 @@ function runRecommenderTests() {
   check(confOnlyRes.length === 1 && confOnlyRes[0].venue.id === "c-b",
     "Bo loc conference voi CORE B giu dung hoi nghi hang B");
 
-  // Kiem thu loc don va kep voi Q4 va CORE C
+  // Kiểm thử lọc đơn và kép với Q4 và CORE C
   const dualQ4CRes = filterEngine.search("machine learning", {
     typeFilter: "all",
     selectedQuartiles: ["Q4"],
@@ -484,7 +509,7 @@ function runRecommenderTests() {
   check(coreCOnlyRes.length === 1 && coreCOnlyRes[0].venue.id === "c-c",
     "Bo loc conference voi CORE C giu dung hoi nghi CORE C");
 
-  // Kiem thu bo loc other va unranked cho ca journal va conference
+  // Kiểm thử bộ lọc nhóm "other" và "unranked" cho cả tạp chí và hội nghị
   const confOtherRes = filterEngine.search("machine learning", {
     typeFilter: "conference",
     selectedCore: ["other"]
@@ -523,14 +548,20 @@ function runRecommenderTests() {
 }
 
 /**
- * Tải cơ sở dữ liệu venues (jour.json + conf.json) cho thuật toán gợi ý BM25.
+ * Tải song song cơ sở dữ liệu venues (jour.json + conf.json) cho thuật toán gợi ý BM25.
  * Hỗ trợ đường dẫn chuẩn ./data/ trên trình duyệt và tự động fallback sang ../data/ nếu chạy từ test suite.
+ * Kiểm tra cấu trúc dữ liệu hợp lệ và tạo sẵn trường searchText đã chuẩn hóa.
+ *
+ * @param {string} [baseDir="./data"] - Thư mục gốc chứa file JSON dữ liệu
+ * @returns {Promise<Object[]>} Mảng gộp toàn bộ tạp chí và hội nghị đã gắn trường kind và searchText
  */
 async function loadVenues(baseDir = "./data") {
   const sources = [["jour.json", "journal"], ["conf.json", "conference"]];
+  // Tải đồng thời cả hai file dữ liệu tạp chí và hội nghị bằng Promise.all
   const groups = await Promise.all(sources.map(async ([file, kind]) => {
     let response;
     try {
+      // Thử tải từ đường dẫn gốc được truyền vào; nếu lỗi HTTP thì fallback lên cấp thư mục cha
       response = await fetch(`${baseDir}/${file}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
     } catch {
@@ -538,12 +569,14 @@ async function loadVenues(baseDir = "./data") {
     }
     if (!response.ok) throw new Error(`HTTP ${response.status}: Không tìm thấy file dữ liệu ${file}`);
     const rows = await response.json();
+    // Xác thực cấu trúc tối thiểu của từng bản ghi trước khi lập chỉ mục
     if (!Array.isArray(rows) || rows.some(row => !row || !row.id || !row.name ||
       (row.scope != null && typeof row.scope !== "string") ||
       (row.subject_area != null && !Array.isArray(row.subject_area)) ||
       (row.scope_keywords != null && !Array.isArray(row.scope_keywords)))) {
       throw new Error(`Invalid directory: ${file}`);
     }
+    // Gắn trường kind và chuỗi searchText chuẩn hóa NFC/lowercase để dùng chung
     return rows.map(row => ({ ...row, kind,
       searchText: [row.name, row.acronym, row.publisher,
         typeof row.scope === "string" ? row.scope : "",
@@ -551,6 +584,7 @@ async function loadVenues(baseDir = "./data") {
         .normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}0-9\s]/gu, " ").replace(/\s+/g, " ").trim()
     }));
   }));
+  // Gộp mảng 2 chiều thành mảng 1 chiều duy nhất
   return groups.flat();
 }
 
@@ -571,23 +605,27 @@ let recommenderEngine = null;
 /**
  * initRecommender()
  *
- * Tải jour.json + conf.json và khởi tạo BM25Engine trong cùng file.
- * Được gọi 1 lần khi DOM sẵn sàng.
+ * Tải dữ liệu từ jour.json + conf.json, khởi tạo instance toàn cục BM25Engine
+ * và kích hoạt nút phân tích trên giao diện. Được gọi 1 lần khi DOM sẵn sàng.
+ *
+ * @returns {Promise<void>}
  */
 async function initRecommender() {
   try {
+    // Nạp toàn bộ danh sách hội nghị và tạp chí rồi lập chỉ mục BM25
     const venues = await loadVenues();
 
     recommenderEngine = new BM25Engine(venues);
     console.log(`[Recommender] Đã tải ${venues.length} venues. BM25 Engine sẵn sàng.`);
 
-    // Kích hoạt nút phân tích
+    // Kích hoạt nút phân tích và cập nhật trạng thái sẵn sàng cho người dùng
     const btn = document.getElementById("btn-analyze");
     if (btn) btn.disabled = false;
     const status = document.getElementById("recommender-status");
     if (status) status.textContent = `Sẵn sàng: ${venues.length.toLocaleString("vi-VN")} hội nghị và tạp chí.`;
 
   } catch (err) {
+    // Hiển thị thông báo lỗi thân thiện khi không tải được dữ liệu JSON
     console.error("[Recommender] Lỗi khởi tạo:", err);
     const status = document.getElementById("recommender-status");
     if (status) status.textContent = "Không tải được dữ liệu. Hãy kiểm tra kết nối và tải lại trang.";
@@ -596,30 +634,44 @@ async function initRecommender() {
 }
 
 /**
- * getBadgeHTML(venue) → string
+ * Chuẩn hóa chuỗi xếp hạng CORE bằng cách ép kiểu chuỗi và cắt khoảng trắng hai đầu.
  *
- * Tạo HTML các badge xếp hạng (Scopus Quartile + CORE + loại hình)
- * cho một venue.
+ * @param {string|null|undefined} rank - Giá trị xếp hạng CORE thô
+ * @returns {string} Chuỗi xếp hạng đã chuẩn hóa
  */
 function normalizeCoreRank(rank) {
   return String(rank ?? "").trim();
 }
 
+/**
+ * Tạo thẻ SVG sprite icon dùng trong module khuyến nghị (recommend.html).
+ *
+ * @param {string} name - Tên symbol icon trong recommend-icons.svg
+ * @returns {string} Chuỗi HTML thẻ <svg>
+ */
 function getRecommenderIcon(name) {
   return `<svg class="recommend-icon" aria-hidden="true" focusable="false"><use href="images/recommend-icons.svg#${name}"></use></svg>`;
 }
 
+/**
+ * getBadgeHTML(venue) -> string
+ *
+ * Tạo chuỗi HTML các badge phân loại (loại hình, Scopus Quartile, CORE Rank) cho một venue.
+ *
+ * @param {Object} venue - Đối tượng hội nghị hoặc tạp chí
+ * @returns {string} Chuỗi HTML chứa các badge xếp hạng
+ */
 function getBadgeHTML(venue) {
   const badges = [];
 
-  // Loại hình
+  // Badge loại hình (Hội nghị / Tạp chí)
   if (venue.kind === "conference") {
     badges.push(`<span class="rank-badge rank-badge--conf">${getRecommenderIcon("building")} Hội nghị</span>`);
   } else if (venue.kind === "journal") {
     badges.push(`<span class="rank-badge rank-badge--jour">${getRecommenderIcon("book")} Tạp chí</span>`);
   }
 
-  // Scopus Quartile
+  // Badge Scopus Quartile (áp dụng cho tạp chí hoặc bản ghi có scopus_rank)
   if (venue.scopus_rank) {
     const rawQ = String(venue.scopus_rank).toUpperCase();
     const qClass = ["Q1", "Q2", "Q3", "Q4"].includes(rawQ) ? `rank-badge--${rawQ.toLowerCase()}` : "rank-badge--other";
@@ -628,7 +680,7 @@ function getBadgeHTML(venue) {
     badges.push(`<span class="rank-badge rank-badge--unranked">Scopus Chưa có hạng</span>`);
   }
 
-  // CORE Rank
+  // Badge CORE Rank (áp dụng cho hội nghị hoặc bản ghi có core_rank)
   if (venue.core_rank) {
     const rank = normalizeCoreRank(venue.core_rank);
     const coreClass = { "A*": "rank-badge--astar", A: "rank-badge--a", B: "rank-badge--b", C: "rank-badge--c" }[rank] || "rank-badge--other";
@@ -643,19 +695,21 @@ function getBadgeHTML(venue) {
 /**
  * renderResults(searchResult)
  *
- * Render danh sách kết quả BM25 vào #recommend-results-container.
+ * Render danh sách kết quả gợi ý BM25 vào #recommend-results-container,
+ * bao gồm thanh thống kê phân tích, thanh tiến độ matchScore, từ khóa khớp và nút lưu mục tiêu.
  *
- * @param {{ results: Object[], tokenCount: number, totalSearched: number, error: string }} searchResult
+ * @param {{ results: Object[], tokenCount: number, totalSearched: number, error: string|null }} searchResult - Kết quả từ BM25Engine.search()
+ * @returns {void}
  */
 function renderResults(searchResult) {
   const placeholder = document.getElementById("recommend-placeholder");
   const container   = document.getElementById("recommend-results-container");
   if (!container) return;
 
-  // Ẩn placeholder
+  // Ẩn vùng placeholder hướng dẫn ban đầu
   if (placeholder) placeholder.hidden = true;
 
-  // Xử lý lỗi
+  // Nếu có lỗi truy vấn (ví dụ: query quá ngắn) thì hiển thị hộp cảnh báo lỗi
   if (searchResult.error) {
     renderError(searchResult.error);
     return;
@@ -664,6 +718,7 @@ function renderResults(searchResult) {
   const { results, tokenCount, totalSearched } = searchResult;
   container.hidden = false;
 
+  // Trường hợp không có venue nào đạt bộ lọc / điểm > 0
   if (results.length === 0) {
     container.innerHTML = `
       <div class="results-empty" role="status">
@@ -675,7 +730,7 @@ function renderResults(searchResult) {
     return;
   }
 
-  // Thanh meta thống kê phân tích
+  // Thanh meta thống kê số token phân tích, tổng số venue quét và số kết quả trả về
   const metaHTML = `
     <div class="analysis-meta" role="status" aria-live="polite">
       <span>${getRecommenderIcon("chart")} <strong>${tokenCount}</strong> từ có nghĩa được phân tích</span>
@@ -685,24 +740,24 @@ function renderResults(searchResult) {
     <p class="field-hint">Match Score là điểm tương đối so với kết quả cao nhất trong bộ lọc, không phải xác suất được nhận bài.</p>
   `;
 
-  // Render từng thẻ kết quả
+  // Render từng thẻ kết quả xếp hạng từ 1 đến K
   const itemsHTML = results.map((item, idx) => {
     const { venue, matchScore, matchedKeywords, matchLevel } = item;
 
-    // Từ khóa trùng khớp
+    // Hiển thị tối đa 6 từ khóa trùng khớp tiêu biểu (đã escape XSS)
     const keywordTagsHTML = matchedKeywords.length > 0
       ? matchedKeywords.slice(0, 6).map(kw =>
           `<span class="keyword-tag">${escapeHTML(kw)}</span>`
         ).join("")
       : `<span class="matched-keywords__empty">Không có từ khóa trực tiếp trùng khớp</span>`;
 
-    // Trích đoạn mô tả phạm vi (scope) nếu có
+    // Trích đoạn mô tả phạm vi (scope) được cắt gọn theo ranh giới từ
     const scopeExcerpt = formatScopeExcerpt(venue.scope, 200);
     const scopeHTML = scopeExcerpt
       ? `<p class="result-scope"><strong>Scope:</strong> ${escapeHTML(scopeExcerpt)}</p>`
       : "";
 
-    // Link tới trang chủ venue (chỉ 1 biểu tượng external ở cuối chuỗi)
+    // Liên kết tới trang chủ chính thức của venue (mở tab mới an toàn với noopener noreferrer)
     const linkHTML = venue.homepage_url
       ? `<a href="${escapeHTML(venue.homepage_url)}" target="_blank" rel="noopener noreferrer" class="result-link result-link--external">
            <span>Trang chủ venue</span>
@@ -770,19 +825,19 @@ function renderResults(searchResult) {
 
   container.innerHTML = metaHTML + `<div class="result-list">${itemsHTML}</div>`;
 
-  // Animate thanh progress bar sau khi render (requestAnimationFrame)
+  // Kích hoạt hoạt ảnh thanh progress bar sau khi DOM đã vẽ khung ban đầu (double requestAnimationFrame)
   requestAnimationFrame(() => {
     const fills = container.querySelectorAll(".match-bar-fill");
     fills.forEach(fill => {
       const target = fill.getAttribute("data-target-width");
-      // Double rAF để đảm bảo transition CSS kịch hoạt
+      // Double rAF để trình duyệt commit width=0% ở frame 1 trước khi chuyển width ở frame 2
       requestAnimationFrame(() => {
         fill.style.width = target;
       });
     });
   });
 
-  // Cập nhật trạng thái các nút Lưu mục tiêu trên các thẻ kết quả vừa render
+  // Đồng bộ trạng thái đã lưu (bookmark) trên các nút vừa render
   if (typeof window.updateTriggerButtons === "function") {
     window.updateTriggerButtons();
   }
@@ -791,7 +846,10 @@ function renderResults(searchResult) {
 
 /**
  * renderSkeleton()
- * Hiển thị skeleton loading trong lúc đang tính toán.
+ *
+ * Hiển thị hiệu ứng khung xương (skeleton loading) trong lúc hệ thống đang tính toán BM25.
+ *
+ * @returns {void}
  */
 function renderSkeleton() {
   const placeholder = document.getElementById("recommend-placeholder");
@@ -811,7 +869,11 @@ function renderSkeleton() {
 
 /**
  * renderError(message)
- * Hiển thị thông báo lỗi.
+ *
+ * Hiển thị thông báo lỗi an toàn (đã escape HTML) trong khung kết quả khuyến nghị.
+ *
+ * @param {string} message - Nội dung thông báo lỗi
+ * @returns {void}
  */
 function renderError(message) {
   const placeholder = document.getElementById("recommend-placeholder");
@@ -829,13 +891,20 @@ function renderError(message) {
 
 /**
  * formatScopeExcerpt(scope, maxLength) -> string
- * Rút gọn mô tả scope gọn gàng theo ranh giới từ để hiển thị trên thẻ kết quả.
+ *
+ * Rút gọn mô tả scope của venue gọn gàng theo ranh giới từ để hiển thị trên thẻ kết quả.
+ *
+ * @param {string} scope - Chuỗi mô tả phạm vi lĩnh vực của venue
+ * @param {number} [maxLength=200] - Số ký tự tối đa trước khi cắt
+ * @returns {string} Đoạn trích scope đã được chuẩn hóa khoảng trắng và thêm "..." nếu bị cắt
  */
 function formatScopeExcerpt(scope, maxLength = 200) {
+  // Guard: chỉ xử lý chuỗi hợp lệ và loại bỏ khoảng trắng/xuống dòng thừa
   if (typeof scope !== "string") return "";
   const cleaned = scope.replace(/\s+/g, " ").trim();
   if (!cleaned) return "";
   if (cleaned.length <= maxLength) return cleaned;
+  // Tìm khoảng trắng gần cuối để tránh cắt ngang giữa một từ (chỉ áp dụng nếu giữ được >70% độ dài)
   const sliced = cleaned.slice(0, maxLength);
   const lastSpace = sliced.lastIndexOf(" ");
   const cutoff = lastSpace > Math.floor(maxLength * 0.7) ? sliced.slice(0, lastSpace) : sliced;
@@ -843,8 +912,12 @@ function formatScopeExcerpt(scope, maxLength = 200) {
 }
 
 /**
- * escapeHTML(str) → string
- * Tránh XSS khi render dữ liệu vào innerHTML.
+ * escapeHTML(str) -> string
+ *
+ * Mã hóa các ký tự đặc biệt HTML (&, <, >, ", ') để ngăn ngừa lỗ hổng XSS khi chèn vào innerHTML.
+ *
+ * @param {string} str - Chuỗi đầu vào cần làm sạch
+ * @returns {string} Chuỗi đã escape an toàn cho HTML
  */
 function escapeHTML(str) {
   if (!str) return "";
@@ -860,9 +933,10 @@ function escapeHTML(str) {
    KHỞI ĐỘNG SAU KHI DOM SẴN SÀNG
    ============================================================== */
 if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", () => {
-  // Khởi tạo engine (tải dữ liệu JSON)
+  // Khởi tạo engine (tải dữ liệu JSON và lập chỉ mục BM25)
   initRecommender();
 
+  // Tham chiếu các phần tử điều khiển của biểu mẫu khuyến nghị
   const form          = document.getElementById("recommend-form");
   const btnSubmit     = document.getElementById("btn-analyze");
   const selType       = document.getElementById("filter-type");
@@ -877,6 +951,11 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
 
   if (!form) return;
 
+  /**
+   * Xóa trạng thái lỗi và thông báo validation trên cả hai trường Tiêu đề và Tóm tắt.
+   *
+   * @returns {void}
+   */
   function clearFieldErrors() {
     if (titleError) {
       titleError.hidden = true;
@@ -897,6 +976,7 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
     }
   }
 
+  // Tự động gỡ thông báo lỗi tiêu đề ngay khi người dùng bắt đầu nhập nội dung hợp lệ
   titleInput?.addEventListener("input", () => {
     if (titleInput.value.trim().length > 0) {
       if (titleError) {
@@ -908,6 +988,7 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
     }
   });
 
+  // Tự động gỡ thông báo lỗi tóm tắt ngay khi người dùng bắt đầu nhập nội dung hợp lệ
   abstractInput?.addEventListener("input", () => {
     if (abstractInput.value.trim().length > 0) {
       if (abstractError) {
@@ -920,11 +1001,15 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
   });
 
   /**
-   * Đồng bộ trạng thái enable/disable của 2 nhóm chip khi đổi loại hình
+   * Đồng bộ trạng thái bật/tắt (enable/disable) của 2 nhóm chip xếp hạng
+   * (Scopus Quartile và CORE Rank) khi người dùng thay đổi bộ lọc loại hình.
+   *
+   * @returns {void}
    */
   function syncFilterTypeState() {
     const val = selType?.value || "all";
     if (val === "journal") {
+      // Chỉ tìm Tạp chí -> vô hiệu hóa và bỏ chọn toàn bộ chip CORE (dành cho Hội nghị)
       groupCore?.classList.add("is-disabled");
       document.querySelectorAll('input[name="recommend-core"]').forEach(cb => {
         cb.checked = false;
@@ -936,6 +1021,7 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
         cb.disabled = false;
       });
     } else if (val === "conference") {
+      // Chỉ tìm Hội nghị -> vô hiệu hóa và bỏ chọn toàn bộ chip Scopus Quartile (dành cho Tạp chí)
       groupQuartile?.classList.add("is-disabled");
       document.querySelectorAll('input[name="recommend-quartile"]').forEach(cb => {
         cb.checked = false;
@@ -947,6 +1033,7 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
         cb.disabled = false;
       });
     } else {
+      // Tìm cả hai loại hình -> mở khóa cả 2 nhóm chip xếp hạng
       groupQuartile?.classList.remove("is-disabled");
       document.querySelectorAll('input[name="recommend-quartile"]').forEach(cb => {
         cb.disabled = false;
@@ -959,13 +1046,19 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
   }
 
   /**
-   * Khởi tạo và đồng bộ class .is-checked trên .rank-chip
+   * Khởi tạo sự kiện lắng nghe checkbox và đồng bộ class .is-checked trên các .rank-chip.
+   *
+   * @returns {void}
    */
   function initRankChips() {
     const chips = document.querySelectorAll(".rank-chip");
     chips.forEach(chip => {
       const input = chip.querySelector('input[type="checkbox"]');
       if (!input) return;
+      /**
+       * Cập nhật class .is-checked khớp với trạng thái checked của checkbox.
+       * @returns {void}
+       */
       const updateClass = () => {
         chip.classList.toggle("is-checked", input.checked);
       };
@@ -974,15 +1067,24 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
     });
   }
 
+  // Gắn lắng nghe thay đổi loại hình và khởi tạo chip bộ lọc ngay khi tải trang
   selType?.addEventListener("change", syncFilterTypeState);
   initRankChips();
   syncFilterTypeState();
 
+  /**
+   * Xử lý sự kiện submit form phân tích bản thảo:
+   * xác thực đầu vào, thu thập bộ lọc, hiển thị skeleton, gọi BM25Engine.search() và render kết quả.
+   *
+   * @param {SubmitEvent} e - Sự kiện submit biểu mẫu
+   * @returns {Promise<void>}
+   */
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     clearFieldErrors();
 
+    // Kiểm tra bắt buộc nhập tiêu đề bài báo
     const title = (titleInput?.value || "").trim();
     if (!title) {
       if (titleError) {
@@ -998,6 +1100,7 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
       return;
     }
 
+    // Kiểm tra bắt buộc nhập tóm tắt (Abstract)
     const abstract = (abstractInput?.value || "").trim();
     if (!abstract) {
       if (abstractError) {
@@ -1013,12 +1116,13 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
       return;
     }
 
-    // Kiểm tra engine đã sẵn sàng
+    // Đảm bảo dữ liệu venues đã tải xong và engine đã sẵn sàng
     if (!recommenderEngine) {
       renderError("Hệ thống chưa tải xong dữ liệu. Vui lòng thử lại sau vài giây.");
       return;
     }
 
+    // Ghép tiêu đề + tóm tắt + từ khóa bổ sung (nếu có) thành truy vấn hoàn chỉnh
     const keywords = (document.getElementById("paper-keywords")?.value || "").trim();
     const queryText = [title, abstract, keywords].join(" ").trim();
 
@@ -1027,20 +1131,20 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
       return;
     }
 
-    // Lấy giá trị bộ lọc
+    // Thu thập các tham số bộ lọc đang được chọn trên giao diện
     const typeFilter = selType?.value || "all";
     const topK       = parseInt(selTopK?.value || "10", 10);
     const selectedQuartiles = Array.from(document.querySelectorAll('input[name="recommend-quartile"]:checked')).map(cb => cb.value);
     const selectedCore      = Array.from(document.querySelectorAll('input[name="recommend-core"]:checked')).map(cb => cb.value);
 
-    // Hiển thị skeleton và vô hiệu hóa nút
+    // Hiển thị skeleton loading và khóa nút gửi để tránh bấm đúp
     renderSkeleton();
     if (btnSubmit) {
       btnSubmit.disabled = true;
       btnSubmit.classList.add("loading");
     }
 
-    // Dùng setTimeout để trả quyền điều khiển cho browser render skeleton trước
+    // Nhường luồng UI 100ms để trình duyệt vẽ skeleton trước khi chạy tính toán đồng bộ BM25
     await new Promise(resolve => setTimeout(resolve, 100));
 
     try {
@@ -1055,6 +1159,7 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
       console.error("[Recommender] Lỗi khi tìm kiếm:", err);
       renderError(`Đã xảy ra lỗi khi phân tích: ${err.message}`);
     } finally {
+      // Luôn mở khóa nút phân tích sau khi hoàn tất hoặc gặp lỗi
       if (btnSubmit) {
         btnSubmit.disabled = false;
         btnSubmit.classList.remove("loading");

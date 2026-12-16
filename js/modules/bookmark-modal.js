@@ -18,9 +18,12 @@ import {
 let previousActiveElement = null;
 
 /**
- * Khởi tạo Modal và gán tương tác bookmark
+ * Khởi tạo Modal danh sách mục tiêu (Watchlist) và gán các sự kiện tương tác bookmark
+ * thông qua Event Delegation cùng hỗ trợ điều hướng bàn phím (Accessibility).
+ * @returns {void}
  */
 export function initBookmarkModal() {
+  // Truy vấn các phần tử DOM điều khiển Modal Bookmark
   const modalBackdrop = document.getElementById("bookmark-modal-backdrop");
   const modalContainer = modalBackdrop ? modalBackdrop.querySelector(".bookmark-modal") : null;
   const openBtn = document.getElementById("bookmark-header-btn");
@@ -28,7 +31,10 @@ export function initBookmarkModal() {
   const clearBtn = document.getElementById("bookmark-modal-clear-btn");
   const modalBody = document.getElementById("bookmark-modal-body");
 
-  // Đóng overlay xác nhận nếu đang mở
+  /**
+   * Đóng và gỡ bỏ hộp thoại overlay xác nhận xóa tất cả nếu đang tồn tại trong DOM.
+   * @returns {void}
+   */
   function hideConfirmOverlay() {
     const existingOverlay = document.querySelector(".confirm-overlay");
     if (existingOverlay) {
@@ -36,10 +42,15 @@ export function initBookmarkModal() {
     }
   }
 
-  // Hiển thị overlay xác nhận xóa toàn bộ danh sách (đè lên Watchlist modal)
+  /**
+   * Tạo và hiển thị overlay xác nhận xóa toàn bộ danh sách mục tiêu đè lên Watchlist modal.
+   * @returns {void}
+   */
   function showConfirmOverlay() {
+    // Xóa overlay cũ (nếu có) trước khi tạo mới để tránh chồng lớp
     hideConfirmOverlay();
 
+    // Khởi tạo phần tử alertdialog phục vụ xác nhận hành động nguy hiểm
     const overlay = document.createElement("div");
     overlay.className = "confirm-overlay";
     overlay.setAttribute("role", "alertdialog");
@@ -73,7 +84,12 @@ export function initBookmarkModal() {
       </div>
     `;
 
+    // Gắn sự kiện cho nút Hủy bỏ
     overlay.querySelector("#confirm-cancel-btn")?.addEventListener("click", hideConfirmOverlay);
+    /**
+     * Xác nhận xóa toàn bộ bookmark, render lại modal rỗng và đồng bộ các nút trên thẻ.
+     * @returns {void}
+     */
     overlay.querySelector("#confirm-accept-btn")?.addEventListener("click", () => {
       clearAllBookmarks();
       renderBookmarksList();
@@ -81,7 +97,11 @@ export function initBookmarkModal() {
       hideConfirmOverlay();
     });
 
-    // Đóng khi click ngoài hộp thoại xác nhận
+    /**
+     * Đóng hộp thoại xác nhận khi người dùng bấm ra vùng nền mờ bên ngoài dialog.
+     * @param {MouseEvent} e Sự kiện click trên overlay
+     * @returns {void}
+     */
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) {
         hideConfirmOverlay();
@@ -90,27 +110,34 @@ export function initBookmarkModal() {
 
     document.body.appendChild(overlay);
 
-    // Focus nút Hủy bỏ an toàn
+    // Focus nút Hủy bỏ an toàn để tránh bấm nhầm phím Enter xóa dữ liệu
     const cancelBtn = overlay.querySelector("#confirm-cancel-btn");
     if (cancelBtn) cancelBtn.focus();
   }
 
-  // Mở modal
+  /**
+   * Mở Bookmark Modal, render danh sách mới nhất và khóa cuộn nền trang.
+   * @returns {void}
+   */
   function openModal() {
     if (!modalBackdrop) return;
+    // Ghi nhớ phần tử đang focus trước đó để khôi phục khi đóng modal
     previousActiveElement = document.activeElement;
     renderBookmarksList();
     modalBackdrop.classList.add("active");
     modalBackdrop.setAttribute("aria-hidden", "false");
     
-    // Đưa focus vào nút đóng hoặc nội dung modal
+    // Đưa focus vào nút đóng hoặc nội dung modal để hỗ trợ bàn phím
     if (closeBtn) {
       closeBtn.focus();
     }
     document.body.style.overflow = "hidden"; // Ngăn cuộn trang nền
   }
 
-  // Đóng modal
+  /**
+   * Đóng Bookmark Modal, dọn confirm overlay và trả lại focus về nút kích hoạt ban đầu.
+   * @returns {void}
+   */
   function closeModal() {
     if (!modalBackdrop) return;
     hideConfirmOverlay();
@@ -118,12 +145,13 @@ export function initBookmarkModal() {
     modalBackdrop.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
 
-    // Phục hồi focus lại nút trigger ban đầu
+    // Phục hồi focus lại nút trigger ban đầu nếu còn tồn tại trong DOM
     if (previousActiveElement && typeof previousActiveElement.focus === "function") {
       previousActiveElement.focus();
     }
   }
 
+  // Gán sự kiện mở/đóng modal cho nút trên Header và nút dấu X
   if (openBtn) {
     openBtn.addEventListener("click", openModal);
   }
@@ -134,6 +162,11 @@ export function initBookmarkModal() {
 
   // Đóng khi click ngoài backdrop
   if (modalBackdrop) {
+    /**
+     * Đóng modal khi người dùng bấm trực tiếp lên phần nền mờ backdrop.
+     * @param {MouseEvent} e Sự kiện click trên backdrop
+     * @returns {void}
+     */
     modalBackdrop.addEventListener("click", (e) => {
       if (e.target === modalBackdrop) {
         closeModal();
@@ -141,9 +174,14 @@ export function initBookmarkModal() {
     });
   }
 
-  // Đóng khi nhấn phím Escape
+  /**
+   * Đóng overlay xác nhận hoặc Bookmark Modal khi nhấn phím Escape.
+   * @param {KeyboardEvent} e Sự kiện bàn phím toàn cục
+   * @returns {void}
+   */
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      // Ưu tiên đóng hộp thoại xác nhận trước nếu đang mở chồng lên modal
       const activeOverlay = document.querySelector(".confirm-overlay");
       if (activeOverlay) {
         e.stopPropagation();
@@ -156,8 +194,12 @@ export function initBookmarkModal() {
     }
   });
 
-  // Xóa toàn bộ
+  // Kích hoạt hộp thoại xác nhận khi bấm nút Xóa tất cả
   if (clearBtn) {
+    /**
+     * Kiểm tra danh sách không rỗng trước khi mở overlay xác nhận xóa tất cả.
+     * @returns {void}
+     */
     clearBtn.addEventListener("click", () => {
       const list = getBookmarks();
       if (list.length === 0) return;
@@ -165,9 +207,15 @@ export function initBookmarkModal() {
     });
   }
 
-  // EVENT DELEGATION: Xử lý tương tác trong Modal Body (xóa hoặc click điều hướng)
+  // EVENT DELEGATION: Xử lý tương tác trong Modal Body (xóa từng mục hoặc click điều hướng)
   if (modalBody) {
+    /**
+     * Ủy quyền xử lý click trong danh sách mục tiêu (xóa một venue hoặc mở chi tiết venue).
+     * @param {MouseEvent} e Sự kiện click bên trong modal body
+     * @returns {void}
+     */
     modalBody.addEventListener("click", (e) => {
+      // Trường hợp 1: Bấm nút xóa một mục tiêu cụ thể
       const removeBtn = e.target.closest(".remove-item-btn");
       if (removeBtn) {
         const venueId = removeBtn.getAttribute("data-id");
@@ -179,35 +227,44 @@ export function initBookmarkModal() {
         return;
       }
 
-      // Xử lý điều hướng khi bấm vào mục tiêu
+      // Trường hợp 2: Xử lý điều hướng khi bấm vào liên kết mục tiêu
       const itemLink = e.target.closest(".watchlist-item-link");
       if (itemLink) {
         const venueId = itemLink.getAttribute("data-id");
         const isVenuesPage = window.location.pathname.endsWith("venues.html");
 
+        // Nếu đang ở sẵn trang venues.html thì focus trực tiếp venue thay vì tải lại trang
         if (isVenuesPage && typeof window.focusVenueById === "function") {
           e.preventDefault();
           closeModal();
           window.focusVenueById(venueId);
           window.history.pushState(null, "", `venues.html?id=${encodeURIComponent(venueId)}`);
         } else {
+          // Ở các trang khác chỉ đóng modal và để thẻ <a> điều hướng bình thường
           closeModal();
         }
       }
     });
   }
 
-  // EVENT DELEGATION: Xử lý các nút Bookmark trên thẻ Venue ở trang chủ
+  /**
+   * EVENT DELEGATION: Lắng nghe click vào các nút Bookmark (.bookmark-trigger-btn) trên toàn trang.
+   * @param {MouseEvent} e Sự kiện click trên document
+   * @returns {void}
+   */
   document.addEventListener("click", (e) => {
     const triggerBtn = e.target.closest(".bookmark-trigger-btn");
     if (!triggerBtn) return;
 
+    // Thu thập metadata venue từ thuộc tính data-* của nút kích hoạt
     const id = triggerBtn.getAttribute("data-id");
     const name = triggerBtn.getAttribute("data-name");
     const rank = triggerBtn.getAttribute("data-rank");
+    // Phân loại hội nghị / tạp chí theo tiền tố mã ID
     const isConf = id.startsWith("CONF");
     const type = isConf ? "conference" : "journal";
 
+    // Bật/tắt bookmark và cập nhật lại toàn bộ nút bấm tương ứng
     toggleBookmark({
       id,
       name,
@@ -220,19 +277,23 @@ export function initBookmarkModal() {
     updateTriggerButtons();
   });
 
-  // Lắng nghe sự kiện toàn cục khi bookmark thay đổi từ bất kỳ đâu
+  /**
+   * Lắng nghe sự kiện toàn cục khi danh sách bookmark thay đổi từ các module khác.
+   * @returns {void}
+   */
   window.addEventListener("venueBookmarkChanged", () => {
     updateTriggerButtons();
     updateBadgeCounter();
   });
 
-  // Cập nhật trạng thái ban đầu
+  // Cập nhật trạng thái nút và số đếm ban đầu ngay khi khởi tạo
   updateTriggerButtons();
   updateBadgeCounter();
 }
 
 /**
- * Render danh sách bookmarks vào nội dung modal
+ * Render danh sách bookmarks vào nội dung modal (hoặc trạng thái rỗng nếu chưa lưu mục nào).
+ * @returns {void}
  */
 export function renderBookmarksList() {
   const modalBody = document.getElementById("bookmark-modal-body");
@@ -240,6 +301,7 @@ export function renderBookmarksList() {
 
   const list = getBookmarks();
 
+  // Hiển thị thông báo hướng dẫn nếu người dùng chưa lưu venue nào
   if (list.length === 0) {
     modalBody.innerHTML = `
       <div class="modal-empty-state">
@@ -253,6 +315,7 @@ export function renderBookmarksList() {
     return;
   }
 
+  // Biến đổi từng mục đã lưu thành thẻ HTML có thoát ký tự đặc biệt (XSS-safe)
   const itemsHtml = list.map(v => {
     const isJournal = v.type === "journal";
     const rankText = v.scopus_rank ? `Scopus ${v.scopus_rank}` : (v.core_rank ? `CORE ${v.core_rank}` : "N/A");
@@ -283,18 +346,22 @@ export function renderBookmarksList() {
 }
 
 /**
- * Cập nhật trạng thái nút bookmark trên tất cả các thẻ
+ * Cập nhật trạng thái (class, aria-pressed, icon và nhãn) của tất cả nút bookmark trên các thẻ venue.
+ * @returns {void}
  */
 export function updateTriggerButtons() {
   const buttons = document.querySelectorAll(".bookmark-trigger-btn");
   buttons.forEach(btn => {
     const id = btn.getAttribute("data-id");
+    // Bỏ qua nút thiếu thuộc tính data-id
     if (!id) return;
 
+    // Kiểm tra venue hiện có trong Watchlist hay chưa để đổi trạng thái hiển thị
     const saved = isBookmarked(id);
     btn.classList.toggle("bookmarked", saved);
     btn.setAttribute("aria-pressed", String(saved));
 
+    // Dùng icon trái tim tô đặc khi đã lưu và viền rỗng khi chưa lưu
     const iconSvg = saved
       ? `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
       : `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
@@ -303,8 +370,15 @@ export function updateTriggerButtons() {
   });
 }
 
+/**
+ * Thoát các ký tự đặc biệt HTML nhằm ngăn ngừa lỗi chèn mã (XSS) khi render bằng innerHTML.
+ * @param {string|number|null|undefined} str Chuỗi đầu vào cần làm sạch
+ * @returns {string} Chuỗi đã được mã hóa các thực thể HTML an toàn
+ */
 function escapeHtml(str) {
+  // Trả về chuỗi rỗng nếu đầu vào falsy
   if (!str) return "";
+  // Thay thế tuần tự &, <, >, ", ' sang thực thể HTML tương ứng
   return String(str)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")

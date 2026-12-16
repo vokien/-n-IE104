@@ -1,6 +1,8 @@
 """
-Main coordinator for journal metadata update and Special Issues crawling.
-Performs batch extraction, atomic file replacement, and checkpoint resilience.
+Bo dieu phoi chinh cho quy trinh cap nhat tap chi va Special Issues.
+
+Thuc hien truy van theo lo (batch), ghi file nguyen tu (atomic replace)
+va luu checkpoint de phuc hoi khi vuot ngan sach thoi gian.
 """
 
 from __future__ import annotations
@@ -37,15 +39,34 @@ logger = logging.getLogger(__name__)
 
 
 def chunk_list(items: list, size: int):
-    """Yield successive n-sized chunks from items."""
+    """Chia danh sach thanh cac doan nho co kich thuoc co dinh.
+
+    Args:
+        items (list): Danh sach phan tu can chia lo.
+        size (int): So luong phan tu toi da trong moi lo.
+
+    Returns:
+        Iterator[list]: Trinh sinh tra ve tung lo con theo thu tu.
+    """
+    # Cat danh sach theo buoc nhay size tu dau den cuoi
     for i in range(0, len(items), size):
         yield items[i:i + size]
 
 
 def atomic_write_json(target_path: Path, data: any):
-    """Write data to a temporary file in the same directory, then atomically replace."""
+    """Ghi JSON vao file tam cung thu muc roi thay the nguyen tu.
+
+    Args:
+        target_path (Path): Duong dan file JSON dich.
+        data (any): Du lieu co the tuan tu hoa sang JSON.
+
+    Returns:
+        None: Ghi va thay the file dich an toan.
+    """
     target_path = Path(target_path)
+    # Bao dam thu muc cha ton tai truoc khi tao file tam
     target_path.parent.mkdir(parents=True, exist_ok=True)
+    # Tao file tam cung thu muc de thao tac move la atomic tren cung FS
     temp_fd, temp_file = tempfile.mkstemp(dir=target_path.parent, prefix='jour_tmp_', suffix='.json')
     try:
         with os.fdopen(temp_fd, 'w', encoding='utf-8') as f:
@@ -53,6 +74,7 @@ def atomic_write_json(target_path: Path, data: any):
             f.write('\n')
         shutil.move(temp_file, target_path)
     finally:
+        # Don dep file tam neu co loi xay ra truoc khi move hoan tat
         if os.path.exists(temp_file):
             try:
                 os.remove(temp_file)
@@ -61,6 +83,18 @@ def atomic_write_json(target_path: Path, data: any):
 
 
 def write_journal_gh_output(status: str, completed: int | None = None, total: int | None = None, target: Path | str | None = None):
+    """Ghi trang thai va tien do chay ra file output cua GitHub Actions.
+
+    Args:
+        status (str): Trang thai chay ('paused' hoac 'complete').
+        completed (int | None): So lo hoac ban ghi da xu ly.
+        total (int | None): Tong so lo hoac ban ghi muc tieu.
+        target (Path | str | None): Duong dan file output tuy chon.
+
+    Returns:
+        None: Bo qua em neu khong co bien moi truong GITHUB_OUTPUT.
+    """
+    # Uu tien duong dan chi dinh, neu khong thi doc tu GITHUB_OUTPUT
     output_target = target or os.environ.get('GITHUB_OUTPUT')
     if output_target:
         try:
@@ -91,8 +125,38 @@ def refresh_journals(
     max_minutes: int = 25,
     github_output: Path | str | None = None
 ) -> dict:
-    """Execute end-to-end journal refresh pipeline."""
+    """Thuc thi tron ven pipeline lam moi du lieu tap chi.
+
+    Pipeline gom 6 pha: cap nhat chi so OpenAlex theo lo, loc tap chi
+    ngung hoat dong, kham pha tap chi moi, bo sung SJR/Scope tu SCImago,
+    thu thap Special Issues va chuan hoa du lieu dau ra.
+
+    Args:
+        input_file (Path): Duong dan file jour.json dau vao.
+        output_file (Path): Duong dan file jour.json dau ra.
+        state_dir (Path | None): Thu muc luu checkpoint va report.
+        batch_size (int): So luong ISSN trong moi truy van OpenAlex.
+        limit (int | None): Gioi han N ban ghi dau tien de thu nghiem.
+        dry_run (bool): Neu True thi khong ghi de file output_file.
+        skip_openalex (bool): Bo qua buoc cap nhat chi so tu OpenAlex.
+        skip_special_issues (bool): Bo qua buoc thu thap Special Issues.
+        skip_discovery (bool): Bo qua buoc tim kiem tap chi moi.
+        skip_sjr (bool): Bo qua buoc doi chieu SCImago SJR va Scope.
+        discover_limit (int): So tap chi moi toi da them trong mot lan.
+        sjr_scope_limit (int): So trang chi tiet SJR crawl toi da.
+        spider (JournalSpider | None): Spider tuy chon (hoac mock).
+        max_minutes (int): Ngan sach thoi gian toi da (phut).
+        github_output (Path | str | None): Duong dan file GITHUB_OUTPUT.
+
+    Returns:
+        dict: Bao cao tong hop trang thai ('success' hoac 'paused') va
+            cac so lieu thong ke cua phien chay.
+
+    Raises:
+        FileNotFoundError: Khi tep input_file khong ton tai.
+    """
     start_time = time.time()
+    # Tinh moc deadline theo phut de ho tro pause/resume an toan
     deadline = start_time + max_minutes * 60
     input_file = Path(input_file)
     output_file = Path(output_file)
@@ -108,6 +172,7 @@ def refresh_journals(
     if not input_file.exists():
         raise FileNotFoundError(f"Input journal file not found: {input_file}")
 
+    # Nap checkpoint cu neu co de tiep tuc phien bi tam dung truoc do
     checkpoint = {}
     if checkpoint_file.exists():
         try:
@@ -122,7 +187,7 @@ def refresh_journals(
     total_journals = len(raw_journals)
     logger.info(f"Loaded {total_journals} journal records.")
 
-    # Apply limit if specified
+    # Cat theo limit neu dang chay che do kiem thu nhanh
     records_to_process = raw_journals[:limit] if limit else raw_journals
 
     if spider is None:
@@ -132,13 +197,13 @@ def refresh_journals(
     special_issues_found = 0
     special_issues_matched = 0
 
-    # 1. Update Metrics via OpenAlex (Batch mode)
+    # 1. Cap nhat chi so khoa hoc qua OpenAlex theo che do batch
     all_openalex_metrics = checkpoint.get('all_openalex_metrics', {}) if is_resumed else {}
     start_batch_idx = checkpoint.get('openalex_batch_idx', 0) if is_resumed else 0
 
     if not skip_openalex:
         logger.info("Starting OpenAlex batch metric update...")
-        # Collect ISSNs
+        # Lap chi muc map ISSN/eISSN -> danh sach tap chi can cap nhat
         issn_map = {}
         for r in records_to_process:
             for field in ('issn', 'eissn'):
@@ -151,10 +216,11 @@ def refresh_journals(
         logger.info(f"Querying OpenAlex for {len(issn_list)} ISSNs across {len(chunks)} batches (resuming from batch {start_batch_idx})...")
 
         for idx, chunk in enumerate(chunks, 1):
+            # Bo qua cac batch da xong trong phien truoc khi resume
             if idx <= start_batch_idx:
                 continue
 
-            # Time budget check between batches
+            # Kiem tra ngan sach thoi gian; luu checkpoint neu het gio
             if time.time() >= deadline:
                 logger.info(f"[PAUSED] Time slice budget reached ({max_minutes}m) at OpenAlex batch {idx-1}/{len(chunks)}.")
                 cp_data = {
@@ -188,12 +254,13 @@ def refresh_journals(
 
                 for matched_issn, info in parsed_metrics.items():
                     for target_rec in issn_map.get(matched_issn, []):
-                        # Merge metrics if valid and recent
+                        # Hop nhat chi so neu gia tri moi hop le
                         if info.get('citescore') and info['citescore'] > 0:
                             target_rec['citescore'] = info['citescore']
                             target_rec['citescore_year'] = 2026
                         if info.get('h_index') and info['h_index'] > 0:
                             target_rec['h_index'] = info['h_index']
+                        # Chi dien homepage_url neu ban ghi dang thieu
                         if info.get('homepage_url') and not target_rec.get('homepage_url'):
                             target_rec['homepage_url'] = info['homepage_url']
                         kw_source = info.get('scope_keywords') or info.get('topics_keywords')
@@ -202,10 +269,12 @@ def refresh_journals(
                             merged_kw = unique_string_list(
                                 existing_kw + kw_source
                             )
+                            # Gioi han toi da 15 tu khoa pham vi
                             target_rec['scope_keywords'] = merged_kw[:15]
                         sa_source = info.get('subject_area') or info.get('subject_areas')
                         if sa_source:
                             existing_sa = target_rec.get('subject_area') or []
+                            # Thay the linh vuc mac dinh chung chung
                             if (
                                 not existing_sa
                                 or existing_sa == ['General Multidisciplinary']
@@ -217,18 +286,19 @@ def refresh_journals(
                                 target_rec['subject_area'] = unique_string_list(
                                     existing_sa + sa_source
                                 )[:4]
+                        # Chi dien scope OpenAlex khi chua co scope san
                         if info.get('scope') and not target_rec.get('scope'):
                             target_rec['scope'] = info['scope']
                         metrics_updated += 1
             except Exception as e:
                 logger.warning(f"Batch {idx}/{len(chunks)} failed gracefully: {e}")
 
-    # 2. Filter inactive or discontinued journals
+    # 2. Loc bo cac tap chi da ngung hoat dong hoac ngung xuat ban
     records_to_process, inactive_journals = OpenAlexSource.filter_inactive_journals(records_to_process, all_openalex_metrics)
     if inactive_journals:
         logger.info(f"Filtered out {len(inactive_journals)} inactive/discontinued journals.")
 
-    # 3. Discover novel peer-reviewed journals
+    # 3. Kham pha them tap chi binh duyet moi tu OpenAlex
     discovered_journals = []
     if not skip_discovery:
         logger.info("Discovering novel peer-reviewed journals via OpenAlex...")
@@ -237,7 +307,7 @@ def refresh_journals(
             records_to_process.extend(discovered_journals)
             logger.info(f"Appended {len(discovered_journals)} newly discovered journals.")
 
-    # 3b. Enrich metrics and Scope via SCImago (CSV catalog + incremental detail pages)
+    # 3b. Bo sung chi so SJR va Scope tu SCImago (CSV + trang chi tiet)
     sjr_matched = 0
     sjr_scope_stats = {
         'cached_applied': 0,
@@ -260,6 +330,7 @@ def refresh_journals(
                 )
                 if sjr_id_map:
                     sjr_cache_file = state_dir / 'sjr_scope_cache.json'
+                    # Cap nhat Scope tu cache va crawl them theo limit
                     sjr_scope_stats = SCImagoSource.enrich_sjr_scopes_incremental(
                         spider,
                         records_to_process,
@@ -276,7 +347,7 @@ def refresh_journals(
         except Exception as e:
             logger.warning(f"SCImago SJR enrichment skipped gracefully: {e}")
 
-    # Check time budget before Special Issues
+    # Kiem tra lai ngan sach thoi gian truoc pha thu thap Special Issues
     if not skip_special_issues and time.time() >= deadline:
         logger.info(f"[PAUSED] Time slice budget reached ({max_minutes}m) before Special Issues.")
         cp_data = {
@@ -297,7 +368,7 @@ def refresh_journals(
             'metrics_updated': metrics_updated
         }
 
-    # 4. Extract Special Issues (Option B)
+    # 4. Thu thap va khop Special Issues (Lua chon B)
     if not skip_special_issues:
         logger.info("Crawling Special Issues Call-for-Papers...")
         current_year = time.strftime('%Y')
@@ -315,11 +386,11 @@ def refresh_journals(
         except Exception as e:
             logger.warning(f"Special Issues extraction paused: {e}")
 
-    # 5. Defensive Normalization Gate
+    # 5. Cong chuan hoa phong ve va xac thuc schema dau ra
     logger.info("Running defensive normalization and schema verification...")
     cleaned_journals, norm_report = normalize_all(records_to_process)
 
-    # 6. Atomic Write
+    # 6. Ghi de nguyen tu file dich (bo qua neu dang bat che do dry-run)
     if not dry_run:
         logger.info(f"Writing {len(cleaned_journals)} verified journals to {output_file}...")
         atomic_write_json(output_file, cleaned_journals)
@@ -347,6 +418,7 @@ def refresh_journals(
         'dry_run': dry_run
     }
 
+    # Luu trang thai hoan tat vao checkpoint, report, GitHub output
     atomic_write_json(checkpoint_file, {'run_status': 'complete', 'phase': 'complete', 'updated_at': time.time()})
     atomic_write_json(report_file, final_report)
     write_journal_gh_output('complete', completed=len(cleaned_journals), total=total_journals, target=github_output)
@@ -355,6 +427,15 @@ def refresh_journals(
 
 
 def main():
+    """Diem vao CLI phan tich tham so va chay refresh_journals.
+
+    Args:
+        Khong co.
+
+    Returns:
+        None: In bao cao JSON ra stdout va thoat voi ma trang thai 0.
+    """
+    # Cau hinh bo phan tich tham so dong lenh cho tac vu cap nhat
     parser = argparse.ArgumentParser(description="Automated Journal Data and Special Issues Refresher")
     parser.add_argument('--input', type=Path, default=DEFAULT_DATA, help="Path to input jour.json")
     parser.add_argument('--output', type=Path, default=DEFAULT_DATA, help="Path to output jour.json")
@@ -372,6 +453,7 @@ def main():
     parser.add_argument('--github-output', type=Path, default=None, help="Path to GITHUB_OUTPUT file")
 
     args = parser.parse_args()
+    # Thuc thi pipeline voi cac tham so da phan tich
     report = refresh_journals(
         input_file=args.input,
         output_file=args.output,
@@ -389,6 +471,7 @@ def main():
         github_output=args.github_output
     )
     print(json.dumps(report, indent=2))
+    # Thoat sach voi ma 0 cho ca hai truong hop paused va complete
     if report.get('status') == 'paused' or report.get('run_status') == 'paused':
         sys.exit(0)
     sys.exit(0)

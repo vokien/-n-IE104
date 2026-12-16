@@ -1,3 +1,10 @@
+"""
+Bo kiem thu don vi cho chuc nang kham pha va loc tap chi moi.
+
+Kiem chung cap phat ID tuan tu, lap khoang trong ID, chong trung theo
+ten va ISSN cung nhu loc trang thai is_active tu OpenAlexSource.
+"""
+
 import sys
 from pathlib import Path
 import unittest
@@ -11,20 +18,69 @@ from normalizer import normalize_all
 
 
 class FakeSpider:
+    """Spider gia lap tra ve payload co dinh de kiem thu ngoai tuyen."""
+
     def __init__(self, payload):
+        """Khoi tao spider gia voi payload JSON co dinh.
+
+        Args:
+            payload (dict): Du lieu JSON gia lap tra ve khi goi fetch().
+
+        Returns:
+            None: Ham khoi tao khong tra ve gia tri.
+        """
         self.payload = payload
 
     def fetch(self, url, timeout=10):
+        """Gia lap thao tac tai du lieu tu URL va tra ve doi tuong Resp.
+
+        Args:
+            url (str): Duong dan can truy van (khong dung trong mock).
+            timeout (int): Thoi gian cho gia lap (giay).
+
+        Returns:
+            Resp: Doi tuong phan hoi gia lap ho tro phuong thuc json().
+        """
         class Resp:
+            """Doi tuong phan hoi toi gian boc du lieu JSON gia lap."""
+
             def __init__(self, data):
+                """Luu tru du lieu payload ben trong doi tuong phan hoi.
+
+                Args:
+                    data (dict): Du lieu JSON se tra ve khi goi json().
+
+                Returns:
+                    None: Ham khoi tao khong tra ve gia tri.
+                """
                 self._data = data
+
             def json(self):
+                """Tra ve du lieu JSON da luu.
+
+                Args:
+                    Khong co.
+
+                Returns:
+                    dict: Payload JSON gia lap.
+                """
                 return self._data
         return Resp(self.payload)
 
 
 class TestJournalDiscoveryAndFilter(unittest.TestCase):
+    """Tap hop cac ca kiem thu kham pha va loc tap chi moi/ngung."""
+
     def test_discover_new_journals_allocates_sequential_ids(self):
+        """Kiem tra cap phat ID JOUR-xxxx tuan tu cho tap chi moi.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan ma ID, ISSN, NXB va phan hang SJR suy dien.
+        """
+        # Du lieu hien co da chiem ID JOUR-0001
         existing = [
             {'id': 'JOUR-0001', 'name': 'IEEE Transactions on Software Engineering', 'issn': '0098-5589', 'eissn': None}
         ]
@@ -50,9 +106,19 @@ class TestJournalDiscoveryAndFilter(unittest.TestCase):
         self.assertEqual(item['issn'], '2471-2566')
         self.assertEqual(item['eissn'], '2471-2574')
         self.assertEqual(item['publisher'], 'Association for Computing Machinery')
+        # SJR = 3.5 * 0.18 = 0.63 nam trong nguong [0.4, 0.7) nen la Q2
         self.assertEqual(item['scopus_rank'], 'Q2')  # derived from sjr = 3.5 * 0.18 = 0.63 -> Q2
 
     def test_discover_new_journals_gap_recovery(self):
+        """Kiem tra co che lap day khoang trong ID JOUR-xxxx bi khuyet.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan JOUR-0002 va JOUR-0004 duoc cap dung.
+        """
+        # Thieu JOUR-0002 giua JOUR-0001 va JOUR-0003
         existing = [
             {'id': 'JOUR-0001', 'name': 'Journal A', 'issn': '1111-1111', 'eissn': None},
             {'id': 'JOUR-0003', 'name': 'Journal C', 'issn': '3333-3333', 'eissn': None}
@@ -82,17 +148,26 @@ class TestJournalDiscoveryAndFilter(unittest.TestCase):
         spider = FakeSpider(mock_payload)
         discovered = OpenAlexSource.discover_new_journals(spider, existing, max_to_add=5)
         self.assertEqual(len(discovered), 2)
-        # First discovered should recover gap JOUR-0002
+        # Tap chi moi thu nhat phai lap khoang trong JOUR-0002
         self.assertEqual(discovered[0]['id'], 'JOUR-0002')
         self.assertEqual(discovered[0]['name'], 'Journal B')
-        # Second discovered should allocate JOUR-0004
+        # Tap chi moi thu hai tiep tuc tang len JOUR-0004
         self.assertEqual(discovered[1]['id'], 'JOUR-0004')
         self.assertEqual(discovered[1]['name'], 'Journal D')
 
     def test_discover_new_journals_deduplication_by_normalized_name(self):
+        """Kiem tra bo qua ung vien trung ten sau khi chuan hoa.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan khong them tap chi trung ten du khac ISSN.
+        """
         existing = [
             {'id': 'JOUR-0001', 'name': 'ACM Transactions on Privacy and Security', 'issn': '0000-0000'}
         ]
+        # Ten ung vien khac kieu chu va co khoang trang thua hai dau
         mock_payload = {
             'results': [
                 {
@@ -111,6 +186,14 @@ class TestJournalDiscoveryAndFilter(unittest.TestCase):
         self.assertEqual(len(discovered), 0, "Journal with duplicate normalized name must be skipped")
 
     def test_discover_new_journals_deduplication_by_issn(self):
+        """Kiem tra bo qua ung vien trung ISSN du khac ten tap chi.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan ung vien trung ISSN bi loai bo.
+        """
         existing = [
             {'id': 'JOUR-0001', 'name': 'Original Name', 'issn': '2471-2566'}
         ]
@@ -132,6 +215,14 @@ class TestJournalDiscoveryAndFilter(unittest.TestCase):
         self.assertEqual(len(discovered), 0, "Journal with duplicate ISSN must be skipped")
 
     def test_discover_new_journals_empty_existing(self):
+        """Kiem tra cap ma tu JOUR-0001 khi danh sach ban dau rong.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan tap chi dau tien duoc gan ID JOUR-0001.
+        """
         existing = []
         mock_payload = {
             'results': [
@@ -152,6 +243,14 @@ class TestJournalDiscoveryAndFilter(unittest.TestCase):
         self.assertEqual(discovered[0]['id'], 'JOUR-0001')
 
     def test_filter_inactive_journals(self):
+        """Kiem tra loc tap chi ngung hoat dong theo is_active=False.
+
+        Args:
+            Khong co.
+
+        Returns:
+            None: Xac nhan phan tach dung nhom active va inactive.
+        """
         journals = [
             {'id': 'JOUR-0001', 'name': 'Active Journal', 'issn': '1111-1111'},
             {'id': 'JOUR-0002', 'name': 'Defunct Journal', 'issn': '2222-2222'}

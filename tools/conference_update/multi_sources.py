@@ -1,13 +1,8 @@
-"""
-Multi-source conference aggregator and resilience layer.
-Fetches and normalizes CFP deadlines and metadata from:
-1. ccfddl/ccf-deadlines (Priority 1)
-2. paperswithcode/ai-deadlines (AI / ML / CV / NLP / Robotics)
-3. sec-deadlines/sec-deadlines (Security / Privacy / Cryptography / Networks)
-4. se-deadlines/se-deadlines.github.io (Software Engineering / Programming Languages)
-5. DBLP Venue API (Metadata enrichment: Publisher, ISSN, dblp key)
+"""Bo tong hop va chong loi mang cho cac nguon hoi nghi bo sung.
 
-Implements universal network resilience: any source failure is safely caught and logged.
+Module tai va chuan hoa han chot CFP cung metadata tu cac kho GitHub
+uy tin (ai-deadlines, sec-deadlines, se-deadlines) va DBLP API, dam bao
+bat an toan moi loi mang ma khong lam gian doan pipeline chinh.
 """
 
 from __future__ import annotations
@@ -64,24 +59,45 @@ SUBJECT_MAP = {
 
 
 def clean_str(val: any) -> str:
-    """Safely sanitize text and whitespace."""
+    """Lam sach chuoi van ban va gom nhieu khoang trang thanh mot dau cach.
+
+    Args:
+        val (Any): Gia tri dau vao can chuyen thanh chuoi sach.
+
+    Returns:
+        str: Chuoi da xoa khoang trang thua, hoac chuoi rong neu val la None.
+    """
     if val is None:
         return ""
     return " ".join(str(val).split()).strip()
 
 
 def normalize_acronym(val: any) -> str:
-    """Normalize conference acronyms (e.g. 'NeurIPS 2026' -> 'NEURIPS')."""
+    """Chuan hoa ten viet tat hoi nghi de doi sanh (vi du 'NeurIPS 2026' -> 'NEURIPS').
+
+    Args:
+        val (Any): Ten viet tat goc co the kem nam hoac ky tu dac biet.
+
+    Returns:
+        str: Chuoi viet hoa chi gom chu cai va chu so, da bo nam 20xx.
+    """
     text = clean_str(val).upper()
+    # Loai bo nam 20xx va ky tu khong phai chu-so de tao khoa so sanh on dinh.
     text = re.sub(r'\b20\d{2}\b', '', text)
     text = re.sub(r'[^A-Z0-9]', '', text)
     return text
 
 
 def safe_fetch(url: str, timeout: int = 15, max_retries: int = 2) -> bytes | None:
-    """
-    Universal network fetcher with timeout and graceful degradation.
-    Never crashes the caller if network fails.
+    """Tai du lieu tu URL co timeout va thu lai, khong bao gio nem ngoai le ra ngoai.
+
+    Args:
+        url (str): Dia chi URL can tai.
+        timeout (int): Thoi gian cho toi da moi lan thu (giay).
+        max_retries (int): So lan thu toi da khi gap loi mang.
+
+    Returns:
+        bytes | None: Noi dung bytes neu HTTP 200, nguoc lai tra ve None.
     """
     for attempt in range(1, max_retries + 1):
         try:
@@ -95,7 +111,15 @@ def safe_fetch(url: str, timeout: int = 15, max_retries: int = 2) -> bytes | Non
 
 
 def fetch_yaml_source(source_name: str, url: str) -> list[dict]:
-    """Fetch and parse YAML conference source safely."""
+    """Tai va phan tich file YAML danh sach hoi nghi tu mot nguon GitHub.
+
+    Args:
+        source_name (str): Ten nguon (ai-deadlines, sec-deadlines, ...).
+        url (str): URL raw cua file YAML.
+
+    Returns:
+        list[dict]: Danh sach ban ghi hoi nghi, hoac mang rong neu loi mang/cu phap.
+    """
     raw = safe_fetch(url, timeout=20)
     if not raw:
         logger.warning(f"Source {source_name} unreachable; skipping gracefully.")
@@ -111,7 +135,18 @@ def fetch_yaml_source(source_name: str, url: str) -> list[dict]:
 
 
 def parse_deadline_entry(raw_dl: any, year: int, comment: str = "Submission Deadline", link: str = "") -> dict | None:
-    """Convert variable deadline formats into schema-compliant submission_deadlines entry."""
+    """Chuyen doi chuoi han chot da dang sang cau truc submission_deadlines chuan.
+
+    Args:
+        raw_dl (Any): Chuoi han chot tho lay tu YAML (YYYY-MM-DD hoac ngay thang).
+        year (int): Nam to chuc ky hoi nghi.
+        comment (str): Chu thich loai moc hoac ten vong nop bai.
+        link (str): Duong dan trang chu hoi nghi kem theo.
+
+    Returns:
+        dict | None: Doi tuong vong deadline chuan AoE (-12:00), hoac None
+            neu gia tri rong/TBD hoac khong parse duoc ngay.
+    """
     if not raw_dl:
         return None
 
@@ -122,14 +157,14 @@ def parse_deadline_entry(raw_dl: any, year: int, comment: str = "Submission Dead
     date_str = None
     iso_stamp = None
 
-    # Extract date YYYY-MM-DD
+    # Thu khop dinh dang ngay ISO YYYY-MM-DD (hoac dung dau gach cheo).
     match = re.search(r'\b(202[5-9]|203[0-9])[-/](\d{1,2})[-/](\d{1,2})\b', raw_str)
     if match:
         y, m, d = match.groups()
         date_str = f"{y}-{int(m):02d}-{int(d):02d}"
         iso_stamp = f"{date_str}T23:59:59-12:00"  # Standard AoE UTC-12
     else:
-        # Month name format (e.g. 15 Jan 2026 or Jan 15, 2026)
+        # Thu khop dinh dang ngay tieng Anh (vi du: 15 Jan 2026).
         m_match = re.search(r'\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(202[5-9])\b', raw_str, re.I)
         if m_match:
             d_val, m_str, y_val = m_match.groups()
@@ -166,7 +201,15 @@ _DBLP_BLOCKED = True  # Offline by default to prevent connection resets and rate
 
 
 def detect_publisher_from_metadata(name: str, link: str) -> str | None:
-    """Heuristically identify prestigious academic publishers from title and domain."""
+    """Suy doan nha xuat ban hoc thuat uy tin tu ten hoi nghi va URL.
+
+    Args:
+        name (str): Ten day du cua hoi nghi.
+        link (str): URL trang chu cua hoi nghi.
+
+    Returns:
+        str | None: Ten nha xuat ban (IEEE, ACM, Springer...) hoac None.
+    """
     combined = f"{name} {link}".lower()
     if 'ieee' in combined:
         return 'IEEE'
@@ -188,8 +231,17 @@ def detect_publisher_from_metadata(name: str, link: str) -> str | None:
 
 
 def enrich_with_dblp(acronym: str, title: str) -> dict:
-    """Query DBLP API to discover official publisher and canonical homepage with rate-limit protection."""
+    """Truy van DBLP Venue API de bo sung publisher va dblp_url (co cache).
+
+    Args:
+        acronym (str): Ten viet tat hoi nghi.
+        title (str): Ten day du hoi nghi (dung khi acronym qua ngan).
+
+    Returns:
+        dict: Dict chua publisher va dblp_url neu tim thay, hoac dict rong.
+    """
     global _DBLP_BLOCKED
+    # Bo qua neu dang bat che do offline de tranh bi chan rate-limit.
     if _DBLP_BLOCKED:
         return {}
 
@@ -225,11 +277,18 @@ def enrich_with_dblp(acronym: str, title: str) -> dict:
 
 
 def load_all_curated_sources(today_cutoff: str = "2026-01-01") -> tuple[dict[str, list[dict]], list[dict]]:
-    """
-    Fetch and aggregate from all curated GitHub repos (ai-deadlines, sec-deadlines, se-deadlines).
+    """Tai va tong hop han nop bai tu cac kho GitHub curated.
+
+    Thu thap du lieu tu ai-deadlines, sec-deadlines va se-deadlines.
+
+    Args:
+        today_cutoff (str): Moc ngay ISO YYYY-MM-DD de loc cac han nop bai
+            con hieu luc.
+
     Returns:
-      - aggregated_deadlines: mapping { normalized_acronym: [deadline_entry, ...] }
-      - curated_venues: list of full venue dicts for novel discovery
+        tuple[dict[str, list[dict]], list[dict]]: Cap (aggregated_deadlines
+            anh xa acronym chuan -> danh sach vong deadline, curated_venues
+            chua metadata hoi nghi de kham pha hoi nghi moi).
     """
     aggregated_deadlines: dict[str, list[dict]] = {}
     curated_venues: list[dict] = []
@@ -240,13 +299,13 @@ def load_all_curated_sources(today_cutoff: str = "2026-01-01") -> tuple[dict[str
         subjects = SUBJECT_MAP.get(source_name, ['Computer Science'])
 
         for item in records:
-            # Handle different field names across repos
+            # Cac kho GitHub khac nhau dung ten truong title/name/description khac nhau.
             raw_title = item.get('title') or item.get('name') or ''
             raw_desc = item.get('description') or ''
             link = clean_str(item.get('link'))
             year = int(item.get('year') or datetime.now(timezone.utc).year)
 
-            # Acronym extraction
+            # Trich xuat va chuan hoa ten viet tat (acronym) cua hoi nghi.
             acronym_cand = item.get('name') if 'description' in item else item.get('title')
             if not acronym_cand:
                 acronym_cand = item.get('id', '')
@@ -259,7 +318,7 @@ def load_all_curated_sources(today_cutoff: str = "2026-01-01") -> tuple[dict[str
             if not full_name:
                 full_name = norm_acronym
 
-            # Extract deadlines (single string or list)
+            # Chuan hoa han chot nop bai (co the la chuoi don hoac danh sach).
             raw_dl = item.get('deadline')
             dl_list = raw_dl if isinstance(raw_dl, list) else [raw_dl]
 
@@ -273,7 +332,7 @@ def load_all_curated_sources(today_cutoff: str = "2026-01-01") -> tuple[dict[str
                     if entry['deadline_dates']['deadline'] >= today_cutoff:
                         valid_rounds.append(entry)
 
-            # Abstract deadline if available
+            # Bo sung han dang ky tom tat (abstract_deadline) neu nguon co cung cap.
             raw_abs = item.get('abstract_deadline')
             if raw_abs:
                 abs_entry = parse_deadline_entry(raw_abs, year, comment="Abstract Registration", link=link)
@@ -285,7 +344,7 @@ def load_all_curated_sources(today_cutoff: str = "2026-01-01") -> tuple[dict[str
             if valid_rounds:
                 aggregated_deadlines.setdefault(norm_acronym, []).extend(valid_rounds)
 
-            # Venue Discovery: Always keep venues from curated repos to maintain identity in seed
+            # Kham pha hoi nghi: giu lai thong tin venue de doi chieu dinh danh vao seed.
             tags = item.get('tags') or []
             if isinstance(tags, str):
                 tags = [tags]
@@ -327,13 +386,22 @@ def integrate_curated_into_seed(
     today_cutoff: str = "2026-01-01",
     conf_path: Path | str | None = None
 ) -> tuple[list[dict], dict]:
-    """
-    Reconciles curated venues with existing seed records:
-    1. If venue exists in seed, preserves seed CORE metadata.
-    2. Uses Identity-Locked registry to check both seed records and current conf.json.
-    3. Reuses exact existing ID if known; otherwise allocates lowest available gap ID
-       (or max(used_ids) + 1 if no gaps exist).
-    Returns: (updated_seed_records, stats_report)
+    """Doi soat va tich hop cac hoi nghi tu nguon curated vao danh sach seed.
+
+    1. Neu hoi nghi da co trong seed, bao toan metadata CORE goc.
+    2. Kiem tra dinh danh cheo qua ca seed lan file conf.json hien tai.
+    3. Tai su dung ID cu neu da tung cap, hoac cap ID trong nho nhat (gap ID)
+       hoac max(used_ids) + 1.
+
+    Args:
+        seed_records (list[dict]): Danh sach ban ghi seed hien co.
+        curated_venues (list[dict]): Danh sach hoi nghi thu thap tu GitHub.
+        today_cutoff (str): Moc ngay tham chieu hien tai.
+        conf_path (Path | str | None): Duong dan toi conf.json de tra cuu ID cu.
+
+    Returns:
+        tuple[list[dict], dict]: Cap (danh sach ban ghi seed da cap nhat,
+            bao cao thong ke so hoi nghi moi/trung).
     """
     updated_records = list(seed_records)
 
@@ -353,7 +421,7 @@ def integrate_curated_into_seed(
         c = r['core']
         all_venues.append(v)
 
-        # Enrich empty subject_area from core record FoR fields
+        # Bo sung subject_area con thieu tu cac ma FoR trong ban ghi CORE.
         if not v.get('subject_area'):
             sa = subjects_from_core(c)
             if sa:
@@ -395,7 +463,7 @@ def integrate_curated_into_seed(
             if c_acr and c_name:
                 existing_identity_map[(c_acr, c_name)] = vid
 
-    # Inspect current public conf.json if provided
+    # Doc them file conf.json cong khai (neu co) de ghi nhan cac ID da tung phat hanh.
     if conf_path is not None:
         cp = Path(conf_path)
         if cp.exists():
@@ -417,7 +485,7 @@ def integrate_curated_into_seed(
             except Exception as e:
                 logger.warning(f"Could not load conf file from {conf_path}: {e}")
 
-    # Collect all numeric IDs allocated so far across seed and conf.json
+    # Tap hop tat ca chi so ID dang su dung trong ca seed va conf.json.
     used_ids: set[int] = set()
     for v in all_venues:
         vid = str(v.get('id', ''))
@@ -425,7 +493,7 @@ def integrate_curated_into_seed(
         if m:
             used_ids.add(int(m.group(1)))
 
-    # Discover gaps in allocated IDs (e.g. from previously removed/unseeded conferences)
+    # Tim cac ID trong (gap) do tung loai bo hoi nghi truoc day.
     gap_ids: list[int] = []
     if used_ids:
         max_id = max(used_ids)
@@ -441,7 +509,7 @@ def integrate_curated_into_seed(
         norm_acr = cv['norm_acronym']
         norm_name = clean_str(cv['name']).lower()
 
-        # Check if already present in seed_records
+        # Kiem tra xem hoi nghi da ton tai trong danh sach seed hay chua.
         matched_rec = None
         for r in updated_records:
             v_acr = normalize_acronym(r['venue'].get('acronym'))
@@ -463,7 +531,7 @@ def integrate_curated_into_seed(
                     mv['scope_keywords'] = list(dict.fromkeys(existing_kw + cv['scope_keywords']))
             continue
 
-        # Check if venue exists in public registry (e.g. conf.json) to reuse its invariant ID
+        # Tai su dung CONF-XXX da co trong registry cong khai neu khop dinh danh.
         existing_conf_id = (
             existing_identity_map.get((norm_acr, norm_name))
             or acronym_to_id.get(norm_acr)
@@ -479,7 +547,7 @@ def integrate_curated_into_seed(
                 if num in gap_ids:
                     gap_ids.remove(num)
         else:
-            # Allocate from smallest gap ID if any exist, otherwise extend sequentially
+            # Cap ID trong nho nhat neu co, nguoc lai tang tuan tu tu max(used_ids).
             if gap_ids:
                 gap_id = gap_ids.pop(0)
                 used_ids.add(gap_id)
@@ -493,7 +561,7 @@ def integrate_curated_into_seed(
         used_core_ids.add(next_core)
         new_core_id = str(next_core)
 
-        # Detect publisher
+        # Nhan dien nha xuat ban tu metadata hoac qua DBLP (neu cho phep goi mang).
         detected_pub = detect_publisher_from_metadata(cv['name'], cv.get('homepage_url') or '')
         dblp_meta = {}
         if not detected_pub and not _DBLP_BLOCKED:
