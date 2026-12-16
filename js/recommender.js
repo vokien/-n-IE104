@@ -1086,19 +1086,6 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
 
     // Kiểm tra bắt buộc nhập tiêu đề bài báo
     const title = (titleInput?.value || "").trim();
-    if (!title) {
-      if (titleError) {
-        titleError.textContent = "Vui lòng nhập tiêu đề bài báo.";
-        titleError.hidden = false;
-      }
-      if (titleInput) {
-        titleInput.classList.add("has-error");
-        titleInput.setAttribute("aria-invalid", "true");
-        titleInput.scrollIntoView({ behavior: "smooth", block: "center" });
-        titleInput.focus({ preventScroll: true });
-      }
-      return;
-    }
 
     // Kiểm tra bắt buộc nhập tóm tắt (Abstract)
     const abstract = (abstractInput?.value || "").trim();

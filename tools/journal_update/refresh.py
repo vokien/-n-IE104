@@ -269,8 +269,8 @@ def refresh_journals(
                             merged_kw = unique_string_list(
                                 existing_kw + kw_source
                             )
-                            # Gioi han toi da 15 tu khoa pham vi
-                            target_rec['scope_keywords'] = merged_kw[:15]
+                            # Gioi han tu khoa toi thieu 15 muc hoac giu do dai hien co
+                            target_rec['scope_keywords'] = merged_kw[:max(15, len(existing_kw))]
                         sa_source = info.get('subject_area') or info.get('subject_areas')
                         if sa_source:
                             existing_sa = target_rec.get('subject_area') or []

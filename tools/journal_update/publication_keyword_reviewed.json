@@ -1,0 +1,33 @@
+{
+  "2169-3536": [
+    "ransomware", "ransomware detection", "malware detection", "privacy preservation",
+    "federated learning", "graph neural networks", "point cloud segmentation",
+    "semantic segmentation", "medical image segmentation", "brain computer interface",
+    "wireless power transfer", "antenna array", "digital twin", "fault diagnosis",
+    "predictive maintenance", "fault tolerant control", "energy storage",
+    "remote sensing", "autonomous driving", "traffic prediction", "quantum computing"
+  ],
+  "2045-2322": [
+    "antimicrobial resistance", "genome sequencing",
+    "single cell transcriptomics", "gene expression", "protein interactions",
+    "plant growth", "carbon emissions", "heavy metals",
+    "graphene oxide", "climate change", "mechanical properties", "stem cells",
+    "energy storage", "solar cells", "magnetic properties", "breast cancer",
+    "gut microbiota", "wastewater treatment", "remote sensing"
+  ],
+  "1932-6203": [
+    "antimicrobial resistance", "genome sequencing", "gene expression",
+    "drug resistance", "infectious diseases", "climate change", "remote sensing",
+    "breast cancer", "gut microbiota", "mental health", "food insecurity",
+    "vaccine hesitancy", "maternal mortality", "public health", "physical activity",
+    "randomized controlled trial", "bacterial communities", "diabetes mellitus", "data sharing"
+  ],
+  "0167-4048": [
+    "ransomware", "ransomware detection", "malware detection", "android malware detection",
+    "intrusion detection", "phishing detection", "botnet detection",
+    "software vulnerabilities", "vulnerability detection", "security awareness",
+    "differential privacy", "privacy preservation", "adversarial attacks",
+    "security policies", "federated learning", "security incidents",
+    "network traffic", "threat intelligence", "cyber threat intelligence", "access control"
+  ]
+}
